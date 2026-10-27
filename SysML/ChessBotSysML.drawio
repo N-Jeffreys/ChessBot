@@ -4,24 +4,6 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="QdibqWB-L611soLgQpCK-1" edge="1" parent="1" source="HiIk0twn57QaN8O2llmR-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="430" y="330" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="HiIk0twn57QaN8O2llmR-1" parent="1" style="shape=note;size=15;align=left;spacingLeft=10;html=1;whiteSpace=wrap;" value="{C1: {L1} E1.x &gt; E2.y}" vertex="1">
-          <mxGeometry height="40" width="150" x="180" y="270" as="geometry" />
-        </mxCell>
-        <mxCell id="HiIk0twn57QaN8O2llmR-2" edge="1" parent="1" source="HiIk0twn57QaN8O2llmR-1" style="edgeStyle=none;endArrow=none;exitX=0.4;exitY=0;dashed=1;html=1;rounded=0;defaultLabelBackgroundColor=page;" value="">
-          <mxGeometry relative="1" x="1" as="geometry">
-            <mxPoint x="200" y="230" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="HiIk0twn57QaN8O2llmR-3" edge="1" parent="1" source="HiIk0twn57QaN8O2llmR-1" style="edgeStyle=none;endArrow=none;exitX=0.8;exitY=0;dashed=1;html=1;rounded=0;defaultLabelBackgroundColor=page;" value="">
-          <mxGeometry relative="1" x="1" as="geometry">
-            <mxPoint x="360" y="230" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
