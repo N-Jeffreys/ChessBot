@@ -1,0 +1,4 @@
+tried using IK with 3 arms including jaw and constrainig angle of jaw - worked but inconsistent and unreliable
+by using only two arm sections and unconstraining angle IK was much more reliable - angle of jaw kept verticle by summing angles
+ssc send function allows tuni g of the servos to get exact correlation between servo output and angle input -
+however any weight on the arm conpletely throws this off - some form of CG based compensation will likely be required in the absence of rotational encoders
