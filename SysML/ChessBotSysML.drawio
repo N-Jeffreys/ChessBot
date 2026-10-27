@@ -1,0 +1,23 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Use Case Diagram" id="gPAI5XttXldglodi4kzX">
+    <mxGraphModel dx="774" dy="503" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="HiIk0twn57QaN8O2llmR-1" parent="1" style="shape=note;size=15;align=left;spacingLeft=10;html=1;whiteSpace=wrap;" value="{C1: {L1} E1.x &gt; E2.y}" vertex="1">
+          <mxGeometry height="40" width="150" x="180" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="HiIk0twn57QaN8O2llmR-2" edge="1" parent="1" source="HiIk0twn57QaN8O2llmR-1" style="edgeStyle=none;endArrow=none;exitX=0.4;exitY=0;dashed=1;html=1;rounded=0;defaultLabelBackgroundColor=page;" value="">
+          <mxGeometry relative="1" x="1" as="geometry">
+            <mxPoint x="200" y="230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="HiIk0twn57QaN8O2llmR-3" edge="1" parent="1" source="HiIk0twn57QaN8O2llmR-1" style="edgeStyle=none;endArrow=none;exitX=0.8;exitY=0;dashed=1;html=1;rounded=0;defaultLabelBackgroundColor=page;" value="">
+          <mxGeometry relative="1" x="1" as="geometry">
+            <mxPoint x="360" y="230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
