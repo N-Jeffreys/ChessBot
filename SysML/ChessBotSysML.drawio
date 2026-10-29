@@ -1,4 +1,23 @@
-<mxfile host="app.diagrams.net">
+<mxfile host="app.diagrams.net" pages="2">
+  <diagram id="YGlux-FLc0GyvARa1msj" name="Main">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="AOS54GNb02LnWaCCtf-o-1" parent="1" style="html=1;shape=mxgraph.sysml.package;xSize=90;align=left;spacingLeft=10;overflow=fill;recursiveResize=0;labelX=119.6;container=0;shadow=0;" value="&lt;p style=&quot;margin:0px;margin-top:4px;margin-left:10px;text-align:left;&quot;&gt;&lt;b&gt;pkg&lt;/b&gt;   Model Views&lt;/p&gt;" vertex="1">
+          <mxGeometry height="460" width="880" x="180" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="AOS54GNb02LnWaCCtf-o-5" parent="1" style="shape=folder;xSize=90;align=left;spacingLeft=10;align=left;verticalAlign=top;spacingLeft=5;spacingTop=-4;tabWidth=120;tabHeight=20;tabPosition=left;html=1;recursiveResize=0;" value="Behavioral Diagrams" vertex="1">
+          <mxGeometry height="320" width="270" x="240" y="200" as="geometry" />
+        </mxCell>
+        <UserObject label="&amp;lt;&amp;lt;view&amp;gt;&amp;gt;&lt;br&gt;State Machine" link="data:page/id,gPAI5XttXldglodi4kzX" id="AOS54GNb02LnWaCCtf-o-19">
+          <mxCell parent="1" style="shape=folder;html=1;tabWidth=110;tabHeight=40;tabPosition=left;align=left;verticalAlign=top;spacingLeft=10;whiteSpace=wrap;" vertex="1">
+            <mxGeometry height="90" width="160" x="290" y="240" as="geometry" />
+          </mxCell>
+        </UserObject>
+      </root>
+    </mxGraphModel>
+  </diagram>
   <diagram name="State Machine" id="gPAI5XttXldglodi4kzX">
     <mxGraphModel dx="3164" dy="2196" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
