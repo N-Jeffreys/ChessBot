@@ -19,11 +19,11 @@ def ssc_send(a1,a2,a3,a4,agripper):
           f"#1 P{angle_to_pulse(a2,2300,650, invert_or=True)}" \
           f"#2 P{angle_to_pulse(a3,2340,670)}" \
           f"#3 P{angle_to_pulse(a4,1900,120, True)}" \
-          f"#4 P{angle_to_pulse(agripper,2500,500)}" \
+          f"#5 P{angle_to_pulse(agripper,2500,500, True) }" \
           f"T{duration}\r".encode()
     ssc.write(cmd)
 
 
-ssc_send(0,-np.pi/2,np.pi/2,np.pi/2,0.5)
+ssc_send(0,-np.pi/2,np.pi/2,np.pi/2,np.pi/2)
 #0.0  -2.40117122  2.16163719  1.81033036
 

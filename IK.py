@@ -11,9 +11,9 @@ import serial
 
 BOARD_SIDE = 0.2 #metres
 Z_OFFSET = np.array([0.15,BOARD_SIDE/2]) #board zero offset from robot origin (x forward)
-BOARD_CLEARANCE = 0.1 #clearance height over board and pieces in metres
+BOARD_CLEARANCE = 0.07 #clearance height over board and pieces in metres
 GRIPPER_LENGTH = 0.118 #in m. must equal gripper length par in URDF
-BASE_HEIGHT = 0.05 #m height of base link above playign surfac
+TUNE_HEIGHT = 0.01 #m height of base link above playign surfac
 TIMEOUT = 1 #seconds -
 MOVE_DURATION = 1000 #duration of move sent to SSC in ms
 HOME = np.array([0.1,0, BOARD_CLEARANCE+GRIPPER_LENGTH])
@@ -21,7 +21,7 @@ TEMP_LOC = np.array([0.12,0, GRIPPER_LENGTH]) #temp location to place pieces dur
 
 #load URDF files
 AL5DSolver = URDFRobot(r"C:\Users\natha\PycharmProjects\ChessBotIK\Robot Geometry\SimplifiedAL5DNoWrist.urdf") #used for IK solving
-AL5D = URDFRobot(r"C:\Users\natha\PycharmProjects\ChessBotIK\Robot Geometry\SimplifiedAL5D.urdf") #full arm including wrist
+AL5D = URDFRobot(r"C:\Users\natha\PycharmProjects\ChessBotIK\Robot Geometry\SimplifiedAL5D.urdf") #full arm including wrist - used for animation only
 print(AL5DSolver)
 
 #DEFENITIONS ======================================
@@ -41,8 +41,8 @@ class Move:
         start_coords += Z_OFFSET
         end_coords += Z_OFFSET
         # offset the required target by the length of the gripper (gripper edn at coord)
-        start_coords = np.append(start_coords, [GRIPPER_LENGTH-BASE_HEIGHT])
-        end_coords = np.append(end_coords, [GRIPPER_LENGTH-BASE_HEIGHT])
+        start_coords = np.append(start_coords, [GRIPPER_LENGTH+TUNE_HEIGHT])
+        end_coords = np.append(end_coords, [GRIPPER_LENGTH+TUNE_HEIGHT])
         # set intermediate points above the board pieces
         t1 = start_coords + [0,0, BOARD_CLEARANCE]
         t2 = end_coords + [0,0, BOARD_CLEARANCE]
@@ -84,12 +84,12 @@ def ssc_send(a1,a2,a3,a4,agripper,speed):
         else:
             return int(np.interp(angle, [amin, amax], [pwmin, pwmax]))
 
-    #tune command string pwm values
+    #tune command string pwm values. gripper rotation servo skipped
     cmd = f"#0 P{angle_to_pulse(a1,2250,450,True, symetric=True)}" \
           f"#1 P{angle_to_pulse(a2,2300,650, invert_or=True)}" \
           f"#2 P{angle_to_pulse(a3,2340,670)}" \
           f"#3 P{angle_to_pulse(a4,1900,120, True)}" \
-          f"#4 P{angle_to_pulse(agripper,2500,500)}" \
+          f"#5 P{angle_to_pulse(agripper,2500,500, True)}" \
           f"T{speed}\r".encode()
     ssc.write(cmd)
     #sleep between SSc writes to allow move to finish
@@ -132,7 +132,41 @@ while True:
         print("AL5D not connected")
 
 #While loop main
-move_points = Move.standard_move("a1h1")
+
+move_points = Move.standard_move("h1h4")
+#angles to send to ssc board
+move_sol = ikine(move_points)#traj.q)
+
+
+#for visualiation only
+# traj = rtb.mstraj(move_points, 0.1, 1, 2)  # tacc smooths path, qdmax max speed of joints
+# ani = ikine(traj.q)
+# AL5D.plot(ani, backend='pyplot')
+
+#LOOK INTO SSC SIMULTANEOUS SERVO MOVING (SYNCHRONOUS END TIMES?
+surface_level = GRIPPER_LENGTH + TUNE_HEIGHT
+g_angle = np.pi/2 #open
+for angles, pos in zip(move_sol, move_points[:,2]):
+    ssc_send(angles[0], angles[1], angles[2], angles[3], g_angle, MOVE_DURATION)
+    if pos <= surface_level:
+        g_angle = 0 if g_angle else np.pi/2
+        ssc_send(angles[0], angles[1], angles[2], angles[3], g_angle, MOVE_DURATION)
+
+
+# move_points = Move.standard_move("a4a1")
+# #angles to send to ssc board
+# move_sol = ikine(move_points)#traj.q)
+#
+# #LOOK INTO SSC SIMULTANEOUS SERVO MOVING (SYNCHRONOUS END TIMES?
+# surface_level = GRIPPER_LENGTH + TUNE_HEIGHT
+# g_angle = np.pi/2 #open
+# for angles, pos in zip(move_sol, move_points[:,2]):
+#     ssc_send(angles[0], angles[1], angles[2], angles[3], g_angle, MOVE_DURATION)
+#     if pos <= surface_level:
+#         g_angle = 0 if g_angle else np.pi/2
+#         ssc_send(angles[0], angles[1], angles[2], angles[3], g_angle, MOVE_DURATION)
+#
+
 
 # #plot 3d oints
 # ax = plt.figure().add_subplot(projection='3d')
@@ -142,47 +176,3 @@ move_points = Move.standard_move("a1h1")
 # ax.set_ylabel('Y')
 # ax.set_zlabel('Z')
 # plt.show()
-
-#for visualiation only
-traj = rtb.mstraj(move_points, 0.1, 1, 2)  # tacc smooths path, qdmax max speed of joints
-ani = ikine(traj.q)
-AL5D.plot(ani, backend='pyplot')
-
-#angles to send to ssc board
-move_sol = ikine(move_points)#traj.q)
-#print(move_sol)
-#print(gripper_angles) #currently not working maybe due to smoothing of mstraj?
-
-#LOOK INTO SSC SIMULTANEOUS SERVO MOVING (SYNCHRONOUS END TIMES?
-surface_level = GRIPPER_LENGTH - BASE_HEIGHT
-g_angle = 0 #open
-for p in move_sol:
-    ssc_send(p[0],p[1],p[2],p[3],g_angle, MOVE_DURATION)
-    if p[2] > surface_level:
-        g_angle = 0 if g_angle else 90
-        ssc_send(p[0], p[1], p[2], p[3], g_angle, MOVE_DURATION)
-
-
-
-
-
-
-
-#NOTES==========================
-
-#1.35,0.6,1.3,0
-#0,0,0,0
-#AL5D.plot([0,-1.6,0.5,0], backend='pyplot', block=True)
-
-
-#Te = AL5D.fkine([0.65,-1.15,0.93,0.94])
-# print(AL5D.fkine(q_pickup))    # FK shows that desired end-effector pose was achieved
-# traj = rtb.jtraj(AL5D.q, q_pickup, 50)
-# #AL5D.plot(qt.q, backend="swift")
-
-#FOR URDF FILES WITH GEOMETRY MESH
-#from xacrodoc import packages
-# package_path = r"C:\Users\natha\PycharmProjects\ChessBotIK\Robot Geometry\assembly_main"
-# packages.update_package_cache({
-#     "assembly_main": package_path
-# })
