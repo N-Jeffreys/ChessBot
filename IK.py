@@ -10,13 +10,14 @@ from spatialmath import SE3
 import serial
 
 BOARD_SIDE = 0.2 #metres
-Z_OFFSET = np.array([-0.05, 0.15]) #board zero offset from robot origin
+Z_OFFSET = np.array([0.15,BOARD_SIDE/2]) #board zero offset from robot origin (x forward)
 BOARD_CLEARANCE = 0.1 #clearance height over board and pieces in metres
 GRIPPER_LENGTH = 0.118 #in m. must equal gripper length par in URDF
+BASE_HEIGHT = 0.05 #m height of base link above playign surfac
 TIMEOUT = 1 #seconds -
-MOVE_DURATION = 20 #duration of move sent to SSC in ms
-HOME = np.array([0,0.1, BOARD_CLEARANCE+GRIPPER_LENGTH])
-TEMP_LOC = np.array([0,0.12, GRIPPER_LENGTH]) #temp location to place pieces during castling move
+MOVE_DURATION = 1000 #duration of move sent to SSC in ms
+HOME = np.array([0.1,0, BOARD_CLEARANCE+GRIPPER_LENGTH])
+TEMP_LOC = np.array([0.12,0, GRIPPER_LENGTH]) #temp location to place pieces during castling move
 
 #load URDF files
 AL5DSolver = URDFRobot(r"C:\Users\natha\PycharmProjects\ChessBotIK\Robot Geometry\SimplifiedAL5DNoWrist.urdf") #used for IK solving
@@ -29,18 +30,19 @@ print(AL5DSolver)
 class Move:
     @staticmethod
     def __move_calc(uci):
+        #URDF treats x axis as angle 0 / forward
         #convert to square values (1-8)
-        ssquarex, ssquarey = ord(uci[0]) - 96,int(uci[1])
-        esquarex, esquarey = ord(uci[2]) - 96,int(uci[3])
-        #convert to x,y coordinates based on board side length
-        start_coords = np.interp([ssquarex,ssquarey], [1,8], [0,BOARD_SIDE])
-        end_coords = np.interp([esquarex,esquarey], [1,8], [0,BOARD_SIDE])
+        ssquarex, ssquarey  = int(uci[1]),ord(uci[0]) - 96
+        esquarex, esquarey = int(uci[3]),ord(uci[2]) - 96
+        #convert to x,y coordinates based on board side length. flip y coordinates
+        start_coords = np.interp([ssquarex, ssquarey], [1,8], [0,BOARD_SIDE])*np.array([1,-1])
+        end_coords = np.interp([esquarex, esquarey], [1,8], [0,BOARD_SIDE])*np.array([1,-1])
         #offset the x,y coordinates by the offset of the board origin#
         start_coords += Z_OFFSET
         end_coords += Z_OFFSET
         # offset the required target by the length of the gripper (gripper edn at coord)
-        start_coords = np.append(start_coords, [GRIPPER_LENGTH])
-        end_coords = np.append(end_coords, [GRIPPER_LENGTH])
+        start_coords = np.append(start_coords, [GRIPPER_LENGTH-BASE_HEIGHT])
+        end_coords = np.append(end_coords, [GRIPPER_LENGTH-BASE_HEIGHT])
         # set intermediate points above the board pieces
         t1 = start_coords + [0,0, BOARD_CLEARANCE]
         t2 = end_coords + [0,0, BOARD_CLEARANCE]
@@ -58,18 +60,17 @@ class Move:
         return np.array([HOME, t2, end_coords, t2, HOME, t1, start_coords, t1, t2, end_coords, t2, HOME])
 
     @staticmethod
-    def en_passant(uci):
+    def en_passant(uci): #CHECK WORKS WITH CHANGED AXIS
         start_coords, t1, t2, end_coords = Move.__move_calc(uci)
         victim = start_coords + [0,BOARD_SIDE/8,0] #calculate the position of the victim piece
         tv = victim + [0,0,BOARD_CLEARANCE]
         return np.array([HOME, tv, victim, tv, HOME, t1, start_coords, t1, t2, end_coords, t2, HOME])
 
-    @staticmethod #complete
+    @staticmethod #complete MOVE INCOMPLETE
     def castle(uci):
         start_coords, t1, t2, end_coords = Move.__move_calc(uci)
         ttemp_loc = TEMP_LOC + [0,0,BOARD_CLEARANCE]
         return np.array([HOME, t2, end_coords, t2, ttemp_loc, TEMP_LOC, ttemp_loc, t1, start_coords, t1, t2, end_coords, t2, HOME])
-
 
 #send PWM angles to the SSC board based on angle and including corrections
 def ssc_send(a1,a2,a3,a4,agripper,speed):
@@ -85,9 +86,9 @@ def ssc_send(a1,a2,a3,a4,agripper,speed):
 
     #tune command string pwm values
     cmd = f"#0 P{angle_to_pulse(a1,2250,450,True, symetric=True)}" \
-          f"#1 P{angle_to_pulse(a2,2380,650, invert_or=True)}" \
+          f"#1 P{angle_to_pulse(a2,2300,650, invert_or=True)}" \
           f"#2 P{angle_to_pulse(a3,2340,670)}" \
-          f"#3 P{angle_to_pulse(a4,2000,170, True)}" \
+          f"#3 P{angle_to_pulse(a4,1900,120, True)}" \
           f"#4 P{angle_to_pulse(agripper,2500,500)}" \
           f"T{speed}\r".encode()
     ssc.write(cmd)
@@ -101,8 +102,8 @@ def ikine(points):
     sol = AL5DSolver.ikine_LM(points_se3, mask=np.array([1, 1, 1, 0, 0, 0]))  # mask ignore rotation constraint
     # compute and add the required angle keep wrist pointing down
     sol = np.column_stack((sol.q, [-sum(state[1:]) + np.pi / 2 for state in sol.q]))
-    grip_states = [180 if point[2] > GRIPPER_LENGTH else 0 for point in points]
-    return sol, grip_states
+
+    return sol
 
 #MAIN===========================================================
 
@@ -112,10 +113,10 @@ while True:
     try:
        ssc = serial.Serial("COM4", baudrate=115200)
 
-       #set start position
-       angles, grippera = ikine(HOME)
-       h1, h2, h3, h4 = angles
-       ssc_send(h1,h2,h3,h4,grippera,200)
+       # #set start position
+       # angles, grippera = ikine(HOME)
+       # h1, h2, h3, h4 = angles
+       # ssc_send(h1,h2,h3,h4,grippera,200)
 
        print("AL5D connected")
        break
@@ -131,23 +132,35 @@ while True:
         print("AL5D not connected")
 
 #While loop main
-move_points = Move.castle("a1b1")
+move_points = Move.standard_move("a1h1")
 
-#plot 3d oints
-ax = plt.figure().add_subplot(projection='3d')
-ax.scatter(move_points[:, 0], move_points[:, 1], move_points[:, 2], marker="o")
-ax.set_aspect('equal')
-plt.show()
+# #plot 3d oints
+# ax = plt.figure().add_subplot(projection='3d')
+# ax.scatter(move_points[:, 0], move_points[:, 1], move_points[:, 2], marker="o")
+# ax.set_aspect('equal')
+# ax.set_xlabel('X')
+# ax.set_ylabel('Y')
+# ax.set_zlabel('Z')
+# plt.show()
 
+#for visualiation only
 traj = rtb.mstraj(move_points, 0.1, 1, 2)  # tacc smooths path, qdmax max speed of joints
-move_sol, gripper_angles = ikine(traj.q)
-print(gripper_angles) #currently not working maybe due to smoothing of mstraj?
-AL5D.plot(move_sol, backend='pyplot')
+ani = ikine(traj.q)
+AL5D.plot(ani, backend='pyplot')
 
-#
-# for p,g in move_sol,gripper_angles:
-#     ssc_send(p[0],p[1],p[2],p[3],g, MOVE_DURATION)
+#angles to send to ssc board
+move_sol = ikine(move_points)#traj.q)
+#print(move_sol)
+#print(gripper_angles) #currently not working maybe due to smoothing of mstraj?
 
+#LOOK INTO SSC SIMULTANEOUS SERVO MOVING (SYNCHRONOUS END TIMES?
+surface_level = GRIPPER_LENGTH - BASE_HEIGHT
+g_angle = 0 #open
+for p in move_sol:
+    ssc_send(p[0],p[1],p[2],p[3],g_angle, MOVE_DURATION)
+    if p[2] > surface_level:
+        g_angle = 0 if g_angle else 90
+        ssc_send(p[0], p[1], p[2], p[3], g_angle, MOVE_DURATION)
 
 
 
