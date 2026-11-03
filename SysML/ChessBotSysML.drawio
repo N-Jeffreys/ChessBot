@@ -440,7 +440,13 @@
           <mxGeometry height="60" width="30" x="100" y="230" as="geometry" />
         </mxCell>
         <mxCell id="VJ5Wna7RKe47GtzThfmO-2" parent="1" style="shape=ellipse;html=1;strokeWidth=3;fontStyle=1;whiteSpace=wrap;align=center;perimeter=ellipsePerimeter;" value="UseCaseName" vertex="1">
-          <mxGeometry height="60" width="120" x="260" y="180" as="geometry" />
+          <mxGeometry height="60" width="120" x="305" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="VJ5Wna7RKe47GtzThfmO-4" edge="1" parent="1" source="VJ5Wna7RKe47GtzThfmO-1" style="edgeStyle=none;html=1;endArrow=none;verticalAlign=bottom;rounded=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="VJ5Wna7RKe47GtzThfmO-2" value="">
+          <mxGeometry relative="1" width="160" as="geometry">
+            <mxPoint x="120" y="340" as="sourcePoint" />
+            <mxPoint x="280" y="340" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>
