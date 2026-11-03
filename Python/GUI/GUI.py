@@ -1,6 +1,7 @@
 import sys
 import math
 import time
+import AL5DController
 
 from PyQt6.QtCore import Qt, QTimer, QRectF, QPointF, QVariantAnimation, pyqtSignal
 from PyQt6.QtGui import (
@@ -324,7 +325,7 @@ class RobotInfo(Card):
 
     def __init__(self):
         super().__init__()
-        self.link, self.health, self.grip, self.act = True, "ok", "E1", "IDLE"
+        self.link, self.grip, self.act = True, "E1", "IDLE"
         self.hrow, self.ph = -1, 0.0
         self._t = QTimer(self)
         self._t.setInterval(30)
@@ -336,10 +337,6 @@ class RobotInfo(Card):
 
     def set_link(self, ok):
         self.link = ok
-        self.update()
-
-    def set_health(self, h):
-        self.health = h
         self.update()
 
     def set_gripper(self, sq):
@@ -368,11 +365,8 @@ class RobotInfo(Card):
         super().leaveEvent(e)
 
     def paint_body(self, p, b):
-        ok = self.health == "ok"
         rows = [
             ("LINK", "ONLINE" if self.link else "OFFLINE", GOOD if self.link else RED),
-            ("HEALTH", {"ok": "HEALTHY", "error": "ERROR", "estop": "E-STOP"}[self.health],
-             GOOD if ok else RED),
             ("GRIPPER", self.grip, None),
             ("STATE", self.act, None),
         ]
@@ -605,7 +599,13 @@ class Window(QWidget):
     def _dial_clicked(self, _who):
         if self.estop:
             return
-        self._switch("robot" if self.active == "human" else "human")
+
+        if self.active == "human":
+            self._switch("robot")
+            AL5DController.move()
+        else:
+            self._switch("human")
+
 
     def _switch(self, to):
         prev, self.active = self.active, to
@@ -653,10 +653,8 @@ class Window(QWidget):
         self._cid += 1
         self.last = time.monotonic()
         if self.estop:
-            self.info.set_health("estop")
             self.info.set_activity("HALTED")
         else:
-            self.info.set_health("ok")
             self.info.set_activity("IDLE")
         self._sync()
 
