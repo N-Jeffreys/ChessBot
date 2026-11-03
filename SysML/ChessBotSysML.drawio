@@ -433,14 +433,14 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="VJ5Wna7RKe47GtzThfmO-3" parent="1" style="html=1;shape=mxgraph.sysml.package;overflow=fill;labelX=95;align=left;spacingLeft=5;verticalAlign=top;spacingTop=-3;" value="&lt;p style=&quot;margin:0px;margin-top:4px;margin-left:5px;text-align:left;&quot;&gt;&lt;b&gt;sd&lt;/b&gt;  Interaction1&lt;/p&gt;" vertex="1">
+        <mxCell id="VJ5Wna7RKe47GtzThfmO-3" parent="1" style="html=1;shape=mxgraph.sysml.package;overflow=fill;labelX=162;align=left;spacingLeft=5;verticalAlign=top;spacingTop=-3;" value="&lt;p style=&quot;margin:0px;margin-top:4px;margin-left:5px;text-align:left;&quot;&gt;&lt;b&gt;uc&lt;/b&gt;&amp;nbsp;ChessBotUseCase&lt;/p&gt;" vertex="1">
           <mxGeometry height="430" width="660" x="50" y="70" as="geometry" />
         </mxCell>
         <mxCell id="VJ5Wna7RKe47GtzThfmO-1" parent="1" style="shape=umlActor;html=1;verticalLabelPosition=bottom;verticalAlign=top;align=center;labelPerimeter=1;" value="ActorName" vertex="1">
           <mxGeometry height="60" width="30" x="100" y="230" as="geometry" />
         </mxCell>
         <mxCell id="VJ5Wna7RKe47GtzThfmO-2" parent="1" style="shape=ellipse;html=1;strokeWidth=3;fontStyle=1;whiteSpace=wrap;align=center;perimeter=ellipsePerimeter;" value="UseCaseName" vertex="1">
-          <mxGeometry height="60" width="120" x="290" y="230" as="geometry" />
+          <mxGeometry height="60" width="120" x="260" y="180" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
