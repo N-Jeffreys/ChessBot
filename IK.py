@@ -13,7 +13,7 @@ BOARD_SIDE = 0.2 #metres
 Z_OFFSET = np.array([0.15,BOARD_SIDE/2]) #board zero offset from robot origin (x forward)
 BOARD_CLEARANCE = 0.07 #clearance height over board and pieces in metres
 GRIPPER_LENGTH = 0.118 #in m. must equal gripper length par in URDF
-TUNE_HEIGHT = 0.01 #m height of base link above playign surfac
+TUNE_HEIGHT = 0.03 #m tune the heigt that gripper grips
 TIMEOUT = 1 #seconds -
 MOVE_DURATION = 1000 #duration of move sent to SSC in ms
 HOME = np.array([0.1,0, BOARD_CLEARANCE+GRIPPER_LENGTH])
@@ -52,7 +52,7 @@ class Move:
     @staticmethod
     def standard_move(uci):
         start_coords, t1, t2, end_coords = Move.__move_calc(uci)
-        return np.array([HOME, t1, start_coords, t1, t2, end_coords, t2, HOME])
+        return np.array([HOME, t1, start_coords, t1, t2, end_coords, t2, HOME]), [0,0,1,0,0,2,0,0]
 
     @staticmethod
     def attack(uci):
@@ -72,28 +72,16 @@ class Move:
         ttemp_loc = TEMP_LOC + [0,0,BOARD_CLEARANCE]
         return np.array([HOME, t2, end_coords, t2, ttemp_loc, TEMP_LOC, ttemp_loc, t1, start_coords, t1, t2, end_coords, t2, HOME])
 
-#send PWM angles to the SSC board based on angle and including corrections
-def ssc_send(a1,a2,a3,a4,agripper,speed):
-    global ssc
-    def angle_to_pulse(angle,pwmax,pwmin,invert_pos=False,invert_or=False,symetric=False):
-        amax = np.pi/2 if symetric else np.pi
-        amin = -np.pi/2 if symetric else 0
-        if invert_or: angle = -angle
-        if invert_pos:
-            return int(np.interp(angle, [amin, amax], [pwmax, pwmin]))
-        else:
-            return int(np.interp(angle, [amin, amax], [pwmin, pwmax]))
+#convert angle in rad to pulse ms
+def angle_to_pulse(angle,pwmax,pwmin,invert_pos=False,invert_or=False,symetric=False):
+    amax = np.pi/2 if symetric else np.pi
+    amin = -np.pi/2 if symetric else 0
+    if invert_or: angle = -angle
+    if invert_pos:
+        return int(np.interp(angle, [amin, amax], [pwmax, pwmin]))
+    else:
+        return int(np.interp(angle, [amin, amax], [pwmin, pwmax]))
 
-    #tune command string pwm values. gripper rotation servo skipped
-    cmd = f"#0 P{angle_to_pulse(a1,2250,450,True, symetric=True)}" \
-          f"#1 P{angle_to_pulse(a2,2300,650, invert_or=True)}" \
-          f"#2 P{angle_to_pulse(a3,2340,670)}" \
-          f"#3 P{angle_to_pulse(a4,1900,120, True)}" \
-          f"#5 P{angle_to_pulse(agripper,2500,500, True)}" \
-          f"T{speed}\r".encode()
-    ssc.write(cmd)
-    #sleep between SSc writes to allow move to finish
-    time.sleep(MOVE_DURATION/1000+0.02)
 
 def ikine(points):
     # convert to SE3 format for solver
@@ -131,41 +119,34 @@ while True:
             continue
         print("AL5D not connected")
 
-#While loop main
-
-move_points = Move.standard_move("h1h4")
+move_points, gripper_states = Move.standard_move("h1a1")
 #angles to send to ssc board
-move_sol = ikine(move_points)#traj.q)
+arm_states = ikine(move_points)#traj.q)
+
+for angles, gripper_state in zip(arm_states, gripper_states):
+    # tune command string pwm values. gripper rotation servo skipped
+    cmd = f"#0 P{angle_to_pulse(angles[0], 2250, 450, True, symetric=True)}" \
+          f"#1 P{angle_to_pulse(angles[1], 2300, 650, invert_or=True)}" \
+          f"#2 P{angle_to_pulse(angles[2], 2340, 670)}" \
+          f"#3 P{angle_to_pulse(angles[3], 1900, 120, True)}" \
+          f"T{MOVE_DURATION}\r".encode()
+    ssc.write(cmd)
+
+    if gripper_state:
+        gangle = 0 if gripper_state == 0 else np.pi/2
+        cmd = f"#5 P{angle_to_pulse(gangle, 2500, 500, True)}" \
+              f"T{MOVE_DURATION}\r".encode()
+        ssc.write(cmd)
+
+    # sleep between SSc writes to allow move to finish
+    time.sleep(MOVE_DURATION / 1000 + 0.05)
+
 
 
 #for visualiation only
 # traj = rtb.mstraj(move_points, 0.1, 1, 2)  # tacc smooths path, qdmax max speed of joints
 # ani = ikine(traj.q)
 # AL5D.plot(ani, backend='pyplot')
-
-#LOOK INTO SSC SIMULTANEOUS SERVO MOVING (SYNCHRONOUS END TIMES?
-surface_level = GRIPPER_LENGTH + TUNE_HEIGHT
-g_angle = np.pi/2 #open
-for angles, pos in zip(move_sol, move_points[:,2]):
-    ssc_send(angles[0], angles[1], angles[2], angles[3], g_angle, MOVE_DURATION)
-    if pos <= surface_level:
-        g_angle = 0 if g_angle else np.pi/2
-        ssc_send(angles[0], angles[1], angles[2], angles[3], g_angle, MOVE_DURATION)
-
-
-# move_points = Move.standard_move("a4a1")
-# #angles to send to ssc board
-# move_sol = ikine(move_points)#traj.q)
-#
-# #LOOK INTO SSC SIMULTANEOUS SERVO MOVING (SYNCHRONOUS END TIMES?
-# surface_level = GRIPPER_LENGTH + TUNE_HEIGHT
-# g_angle = np.pi/2 #open
-# for angles, pos in zip(move_sol, move_points[:,2]):
-#     ssc_send(angles[0], angles[1], angles[2], angles[3], g_angle, MOVE_DURATION)
-#     if pos <= surface_level:
-#         g_angle = 0 if g_angle else np.pi/2
-#         ssc_send(angles[0], angles[1], angles[2], angles[3], g_angle, MOVE_DURATION)
-#
 
 
 # #plot 3d oints

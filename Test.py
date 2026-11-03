@@ -24,6 +24,6 @@ def ssc_send(a1,a2,a3,a4,agripper):
     ssc.write(cmd)
 
 
-ssc_send(0,-np.pi/2,np.pi/2,np.pi/2,np.pi/2)
+ssc_send(0,-2,np.pi/2,np.pi/2,0)
 #0.0  -2.40117122  2.16163719  1.81033036
 

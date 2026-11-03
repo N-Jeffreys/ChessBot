@@ -1,21 +1,6 @@
-"""
-Chess robot control panel - neumorphic dark UI (PyQt6).  pip install PyQt6
-
-Layout:  [ human dial ][ robot dial ]   <- click either to switch the running clock
-         [ E-STOP ][ START/END GAME ]
-         [ robot info ][ move history ]
-
-Backend hooks (all thread-unsafe: call from the Qt thread / via signals):
-    win.info.set_link(bool)                     win.info.set_health("ok"|"error"|"estop")
-    win.info.set_gripper("E4")                  win.info.set_activity("IDLE"|"PROCESSING"|"MOVING"|"HALTED")
-    win.moves.add("human"|"robot", "e2-e4")     win.moves.clear()
-Set DEMO = False to disable the simulated robot cycle and prefilled moves.
-"""
 import sys
 import math
 import time
-import ctypes
-from ctypes import wintypes
 
 from PyQt6.QtCore import Qt, QTimer, QRectF, QPointF, QVariantAnimation, pyqtSignal
 from PyQt6.QtGui import (
@@ -24,7 +9,6 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QAbstractButton
 
-DEMO = True
 TOTAL_SECONDS = 600.0
 
 # ------------------------------------------------------------------ palette
@@ -540,8 +524,6 @@ class MoveList(Card):
 
 
 # ------------------------------------------------------------------ main window
-DEMO_MOVES = ["e2-e4", "e7-e5", "g1-f3", "b8-c6", "f1-c4", "g8-f6", "d2-d3", "f8-c5",
-              "c2-c3", "d7-d6", "b1-d2", "e8-g8"]
 
 
 class Window(QWidget):
@@ -582,14 +564,8 @@ class Window(QWidget):
         row.setSpacing(0)
         self.info, self.moves = RobotInfo(), MoveList()
         row.addWidget(self.info, 19)
-        row.addWidget(self.moves, 20)
+        #row.addWidget(self.moves, 20)
         root.addLayout(row)
-
-        if DEMO:
-            for i in range(6):
-                self.moves.add("human" if i % 2 == 0 else "robot", DEMO_MOVES[i])
-            self._mi = 6
-            self.info.set_gripper("F6")
 
         self._sync()
         self.ticker = QTimer(self)
@@ -633,28 +609,12 @@ class Window(QWidget):
 
     def _switch(self, to):
         prev, self.active = self.active, to
-        if self.running and DEMO:
-            if prev == "human" and to == "robot":
-                self.moves.add("human", DEMO_MOVES[self._mi % len(DEMO_MOVES)])
-                self._mi += 1
-                self._robot_cycle()
-            elif prev == "robot":
-                self._cid += 1
-                self.info.set_activity("IDLE")
         self._sync()
-
-    # ---- simulated robot (DEMO only)
-    def _robot_cycle(self):
-        self._cid += 1
-        cid = self._cid
-        self.info.set_activity("PROCESSING")
-        QTimer.singleShot(1800, lambda: self._cyc(cid, "MOVING"))
-        QTimer.singleShot(3800, lambda: self._cyc(cid, "DONE"))
 
     def _cyc(self, cid, stage):
         if cid != self._cid or not self.running or self.estop:
             return
-        mv = DEMO_MOVES[self._mi % len(DEMO_MOVES)]
+        mv = "placeholder"
         if stage == "MOVING":
             self.info.set_activity("MOVING")
             self.info.set_gripper(mv.split("-")[1])
@@ -698,8 +658,6 @@ class Window(QWidget):
         else:
             self.info.set_health("ok")
             self.info.set_activity("IDLE")
-            if self.running and self.active == "robot" and DEMO:
-                self._robot_cycle()
         self._sync()
 
     def closeEvent(self, e):
