@@ -19,7 +19,7 @@
     </mxGraphModel>
   </diagram>
   <diagram name="State Machine" id="gPAI5XttXldglodi4kzX">
-    <mxGraphModel dx="3164" dy="2196" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="2437" dy="1724" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -429,7 +429,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="DTF7Gb-o23Z9DB9oAX2i" name="Use Case">
-    <mxGraphModel dx="1222" dy="743" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -488,7 +488,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="5ee3AJlbbzjNj2NngGv7" name="Sequence Diagram">
-    <mxGraphModel dx="538" dy="349" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -502,14 +502,14 @@
           <mxGeometry height="30" width="80" x="300" y="160" as="geometry" />
         </mxCell>
         <mxCell id="BWZGCeVVya7S_kXktD3E-4" parent="1" style="strokeColor=inherit;fillColor=inherit;gradientColor=inherit;shape=rect;html=1;whiteSpace=wrap;align=center;movable=1;resizable=1;rotatable=1;deletable=1;editable=1;locked=0;connectable=1;" value="b3: UI" vertex="1">
-          <mxGeometry height="30" width="80" x="410" y="160" as="geometry" />
+          <mxGeometry height="30" width="80" x="410" y="220" as="geometry" />
         </mxCell>
         <mxCell id="BWZGCeVVya7S_kXktD3E-6" edge="1" parent="1" source="BWZGCeVVya7S_kXktD3E-2" style="strokeColor=inherit;fillColor=inherit;gradientColor=inherit;endArrow=none;html=1;edgeStyle=none;dashed=1;rounded=0;defaultLabelBackgroundColor=page;" value="">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="230" y="420" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="BWZGCeVVya7S_kXktD3E-7" edge="1" parent="1" source="BWZGCeVVya7S_kXktD3E-3" style="strokeColor=inherit;fillColor=inherit;gradientColor=inherit;endArrow=none;html=1;edgeStyle=none;dashed=1;rounded=0;defaultLabelBackgroundColor=page;" value="">
+        <mxCell id="BWZGCeVVya7S_kXktD3E-7" edge="1" parent="1" source="BWZGCeVVya7S_kXktD3E-16" style="strokeColor=inherit;fillColor=inherit;gradientColor=inherit;endArrow=none;html=1;edgeStyle=none;dashed=1;rounded=0;defaultLabelBackgroundColor=page;" value="">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="340" y="420" as="targetPoint" />
           </mxGeometry>
@@ -519,20 +519,16 @@
             <mxPoint x="450" y="420" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="BWZGCeVVya7S_kXktD3E-9" edge="1" parent="1" style="strokeColor=inherit;fillColor=inherit;gradientColor=inherit;endArrow=none;html=1;edgeStyle=none;dashed=1;rounded=0;defaultLabelBackgroundColor=page;" value="">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="380" y="290" as="sourcePoint" />
-            <mxPoint x="180" y="290" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="BWZGCeVVya7S_kXktD3E-10" edge="1" parent="1" style="strokeColor=inherit;fillColor=inherit;gradientColor=inherit;endArrow=open;html=1;edgeStyle=none;verticalAlign=bottom;labelBackgroundColor=none;endSize=12;rounded=0;defaultLabelBackgroundColor=page;" value="">
+        <mxCell id="BWZGCeVVya7S_kXktD3E-10" edge="1" parent="1" source="BWZGCeVVya7S_kXktD3E-16" style="strokeColor=inherit;fillColor=inherit;gradientColor=inherit;endArrow=open;html=1;edgeStyle=none;verticalAlign=bottom;labelBackgroundColor=none;endSize=12;rounded=0;defaultLabelBackgroundColor=page;exitX=0;exitY=1;exitDx=0;exitDy=0;" value="">
           <mxGeometry relative="1" x="-1" as="geometry">
             <mxPoint x="340" y="270" as="sourcePoint" />
-            <mxPoint x="230" y="270" as="targetPoint" />
+            <mxPoint x="230" y="300" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="BWZGCeVVya7S_kXktD3E-11" connectable="0" parent="BWZGCeVVya7S_kXktD3E-10" style="align=right;html=1;verticalAlign=bottom;labelBackgroundColor=none;" value="serial" vertex="1">
-          <mxGeometry relative="1" x="0.9997" as="geometry" />
+          <mxGeometry relative="1" x="1" as="geometry">
+            <mxPoint x="70" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="BWZGCeVVya7S_kXktD3E-12" edge="1" parent="1" style="strokeColor=inherit;fillColor=inherit;gradientColor=inherit;endArrow=open;html=1;edgeStyle=none;verticalAlign=bottom;labelBackgroundColor=none;align=right;endSize=12;rounded=0;defaultLabelBackgroundColor=page;" value="[else]">
           <mxGeometry relative="1" x="-1" as="geometry">
@@ -548,6 +544,35 @@
             <mxPoint x="230" y="410" as="sourcePoint" />
             <mxPoint x="450" y="410" as="targetPoint" />
           </mxGeometry>
+        </mxCell>
+        <mxCell id="BWZGCeVVya7S_kXktD3E-15" parent="1" style="shape=rect;html=1;whiteSpace=wrap;align=center;" value="b1:Block1" vertex="1">
+          <mxGeometry height="60" width="160" x="550" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="BWZGCeVVya7S_kXktD3E-19" edge="1" parent="1" style="strokeColor=inherit;fillColor=inherit;gradientColor=inherit;endArrow=open;html=1;edgeStyle=none;verticalAlign=bottom;labelBackgroundColor=none;endSize=12;rounded=0;defaultLabelBackgroundColor=page;" target="BWZGCeVVya7S_kXktD3E-16" value="">
+          <mxGeometry relative="1" x="-1" as="geometry">
+            <mxPoint x="340" y="270" as="sourcePoint" />
+            <mxPoint x="230" y="270" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BWZGCeVVya7S_kXktD3E-21" edge="1" parent="1" source="BWZGCeVVya7S_kXktD3E-16" style="strokeColor=inherit;fillColor=inherit;gradientColor=inherit;endArrow=open;html=1;edgeStyle=none;verticalAlign=bottom;labelBackgroundColor=none;align=right;endSize=12;rounded=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0;exitDx=0;exitDy=0;" value="">
+          <mxGeometry relative="1" x="-1" as="geometry">
+            <mxPoint x="350" y="210" as="sourcePoint" />
+            <mxPoint x="410" y="220" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BWZGCeVVya7S_kXktD3E-22" connectable="0" parent="BWZGCeVVya7S_kXktD3E-21" style="align=right;html=1;verticalAlign=bottom;labelBackgroundColor=none;" value="create" vertex="1">
+          <mxGeometry relative="1" x="0.9932" as="geometry">
+            <mxPoint x="-20" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BWZGCeVVya7S_kXktD3E-23" edge="1" parent="1" source="BWZGCeVVya7S_kXktD3E-3" style="strokeColor=inherit;fillColor=inherit;gradientColor=inherit;endArrow=none;html=1;edgeStyle=none;dashed=1;rounded=0;defaultLabelBackgroundColor=page;" target="BWZGCeVVya7S_kXktD3E-16" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="340" y="190" as="sourcePoint" />
+            <mxPoint x="340" y="420" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BWZGCeVVya7S_kXktD3E-16" parent="1" style="shape=rect;html=1;fillColor=#eeeeee;" value="" vertex="1">
+          <mxGeometry height="80" width="20" x="330" y="220" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
