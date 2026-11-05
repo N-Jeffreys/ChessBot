@@ -1,10 +1,5 @@
-import sys
 import time
-import chess
-import time
-import matplotlib.pyplot as plt
 import numpy as np
-import roboticstoolbox as rtb
 from roboticstoolbox.models.URDF.URDFRobot import URDFRobot
 from spatialmath import SE3
 import serial
@@ -26,8 +21,9 @@ HOME = np.array([0.1,0, GRIPPER_LENGTH + TUNE_HEIGHT + BOARD_CLEARANCE])
 TEMP_LOC = PosTarget(np.array([0.12,0, GRIPPER_LENGTH + TUNE_HEIGHT])) #temp location to place pieces during castling move
 
 #load URDF files
-AL5DSolver = URDFRobot(r"C:\Users\natha\PycharmProjects\ChessBotIK\Robot Geometry\SimplifiedAL5DNoWrist.urdf") #used for IK solving
-AL5D = URDFRobot(r"C:\Users\natha\PycharmProjects\ChessBotIK\Robot Geometry\SimplifiedAL5D.urdf") #full arm including wrist - used for animation only
+AL5DSolver = URDFRobot(r"C:\Users\natha\PycharmProjects\ChessBot\Robot Geometry\SimplifiedAL5DNoWrist.urdf") #used for IK solving
+AL5D = URDFRobot(r"C:\Users\natha\PycharmProjects\ChessBot\Robot Geometry\SimplifiedAL5D.urdf") #full arm including wrist - used for animation only
+ssc = serial.Serial("COM4", baudrate=115200)
 print(AL5DSolver)
 
 #DEFENITIONS ======================================
@@ -94,70 +90,39 @@ def ikine(points):
 
     return sol
 
-#MAIN===========================================================
-def move():
-    #ssc = serial.Serial("COM4", baudrate=115200)
+def move_gripper(state):
+    global ssc
+    cmd = f"#5 P{angle_to_pulse(state, 2200, 500, True)}" \
+          f"T{MOVE_DURATION}\r".encode()
+    ssc.write(cmd)
 
-    move_points = Move.standard_move("h1e5")
+#MAIN===========================================================
+def execute(uci, progress_callback):
+    global ssc
+
+    progress_callback.emit("Computing path...")
+    move_points = Move.standard_move(uci)
     #angles to send to ssc board
+    progress_callback.emit("Computing motor angles...")
     arm_states = ikine(move_points)#traj.q)
 
+    #ensure gripper starts open
+    g_angle = np.pi/2
+    move_gripper(g_angle)
+
+    progress_callback.emit("Arm moving...")
     for angles, pos in zip(arm_states, move_points[:,2]): #pos iterates through z heights to allow gripper change state detection
         # tune command string pwm values. gripper rotation servo skipped
         cmd = f"#0 P{angle_to_pulse(angles[0], 2250, 450, True, symetric=True)}" \
               f"#1 P{angle_to_pulse(angles[1], 2300, 650, invert_or=True)}" \
-              f"#2 P{angle_to_pulse(angles[2], 2340, 670)}" \
+              f"#2 P{angle_to_pulse(angles[2], 2300, 670)}" \
               f"#3 P{angle_to_pulse(angles[3], 1900, 120, True)}" \
               f"T{MOVE_DURATION}\r".encode()
-        #ssc.write(cmd)
+        ssc.write(cmd)
         # sleep between SSc writes to allow move to finish
         time.sleep(MOVE_DURATION / 1000 + 0.05)
 
-        g_angle = 0
         if pos <= GRIPPER_LENGTH + TUNE_HEIGHT:
             g_angle = 0 if g_angle else np.pi/2
-            cmd = f"#5 P{angle_to_pulse(g_angle, 2500, 500, True)}" \
-                  f"T{MOVE_DURATION}\r".encode()
-            #ssc.write(cmd)
+            move_gripper(g_angle)
             time.sleep(MOVE_DURATION / 1000 + 0.05)
-
-move()
-#for visualiation only
-# traj = rtb.mstraj(move_points, 0.1, 1, 2)  # tacc smooths path, qdmax max speed of joints
-# ani = ikine(traj.q)
-# AL5D.plot(ani, backend='pyplot')
-
-
-# #plot 3d oints
-# ax = plt.figure().add_subplot(projection='3d')
-# ax.scatter(move_points[:, 0], move_points[:, 1], move_points[:, 2], marker="o")
-# ax.set_aspect('equal')
-# ax.set_xlabel('X')
-# ax.set_ylabel('Y')
-# ax.set_zlabel('Z')
-# plt.show()
-
-
-#try to connect to the SSC board for 60 seconds and exit if not connected
-# time_start = time.time()
-# while True:
-#     try:
-#        ssc = serial.Serial("COM4", baudrate=115200)
-#
-#        # #set start position
-#        # angles, grippera = ikine(HOME)
-#        # h1, h2, h3, h4 = angles
-#        # ssc_send(h1,h2,h3,h4,grippera,200)
-#
-#        print("AL5D connected")
-#        break
-#     except:
-#         time.sleep(1)
-#         time_elapsed = time.time() - time_start
-#         if time_elapsed >= 2:
-#             if time_elapsed >= TIMEOUT:
-#                 print("timed out - system closing")
-#                 break
-#                 #sys.exit()
-#             continue
-#         print("AL5D not connected")

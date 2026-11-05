@@ -17,9 +17,9 @@ def ssc_send(a1,a2,a3,a4,agripper):
     duration = 1000
     cmd = f"#0 P{angle_to_pulse(a1,2250,450,True, symetric=True)}" \
           f"#1 P{angle_to_pulse(a2,2300,650, invert_or=True)}" \
-          f"#2 P{angle_to_pulse(a3,2340,670)}" \
+          f"#2 P{angle_to_pulse(a3,2300,670)}" \
           f"#3 P{angle_to_pulse(a4,1900,120, True)}" \
-          f"#5 P{angle_to_pulse(agripper,2500,500, True) }" \
+          f"#5 P{angle_to_pulse(agripper,2200,500, True) }" \
           f"T{duration}\r".encode()
     ssc.write(cmd)
 
@@ -36,3 +36,43 @@ class PosTarget:
 
 position = PosTarget(np.array([0.12,0,0.2]))
 print([*position.move,1,2,3])
+
+#for visualiation only
+# traj = rtb.mstraj(move_points, 0.1, 1, 2)  # tacc smooths path, qdmax max speed of joints
+# ani = ikine(traj.q)
+# AL5D.plot(ani, backend='pyplot')
+
+
+# #plot 3d oints
+# ax = plt.figure().add_subplot(projection='3d')
+# ax.scatter(move_points[:, 0], move_points[:, 1], move_points[:, 2], marker="o")
+# ax.set_aspect('equal')
+# ax.set_xlabel('X')
+# ax.set_ylabel('Y')
+# ax.set_zlabel('Z')
+# plt.show()
+
+
+#try to connect to the SSC board for 60 seconds and exit if not connected
+# time_start = time.time()
+# while True:
+#     try:
+#        ssc = serial.Serial("COM4", baudrate=115200)
+#
+#        # #set start position
+#        # angles, grippera = ikine(HOME)
+#        # h1, h2, h3, h4 = angles
+#        # ssc_send(h1,h2,h3,h4,grippera,200)
+#
+#        print("AL5D connected")
+#        break
+#     except:
+#         time.sleep(1)
+#         time_elapsed = time.time() - time_start
+#         if time_elapsed >= 2:
+#             if time_elapsed >= TIMEOUT:
+#                 print("timed out - system closing")
+#                 break
+#                 #sys.exit()
+#             continue
+#         print("AL5D not connected")
