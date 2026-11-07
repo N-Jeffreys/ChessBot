@@ -1,14 +1,22 @@
 import sys
 import time
-import threading
 import AL5DController
-from AL5DController import move
 
-from PyQt6.QtCore import Qt, QTimer, QRectF, pyqtSignal
+from PyQt6.QtCore import (
+    Qt,
+    QTimer,
+    QRectF,
+    pyqtSignal,
+    QObject,
+    QRunnable,
+    QThreadPool,
+    pyqtSlot,
+)
+
 from PyQt6.QtGui import QPainter, QColor, QPen
 from PyQt6.QtWidgets import (
     QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
-    QListWidget, QFrame,
+    QFrame,
 )
 
 TOTAL = 600.0  # seconds per side
@@ -28,6 +36,21 @@ QListWidget::item:hover { background:#2a2c32; }
 QListWidget::item:selected { background:#4a1a1d; color:#e8e8ea; }
 """
 
+class WorkerSignals(QObject):
+    finished = pyqtSignal(str)
+    progress = pyqtSignal(str)  # progress info
+
+class Worker(QRunnable):
+
+    def __init__(self):
+        super().__init__()
+        self.signals = WorkerSignals()
+
+    @pyqtSlot()
+    def run(self):
+        status = AL5DController.execute("h1e5", self.signals.progress)
+        self.signals.finished.emit(status)
+
 
 class Dial(QWidget):
     """Circular countdown; click to emit clicked(who)."""
@@ -37,15 +60,15 @@ class Dial(QWidget):
         super().__init__()
         self.who, self.rem, self.hot, self.status = who, TOTAL, False, "STANDBY"
         self.setMinimumSize(170, 170)
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        #self.setCursor(Qt.CursorShape.PointingHandCursor)
 
     def set_state(self, rem, hot, status):
         self.rem, self.hot, self.status = rem, hot, status
         self.update()
 
-    def mouseReleaseEvent(self, e):
-        if e.button() == Qt.MouseButton.LeftButton and self.rect().contains(e.position().toPoint()):
-            self.clicked.emit(self.who)
+    # def mouseReleaseEvent(self, e):
+    #     if e.button() == Qt.MouseButton.LeftButton and self.rect().contains(e.position().toPoint()):
+    #         self.clicked.emit(self.who)
 
     def paintEvent(self, _):
         p = QPainter(self)
@@ -91,7 +114,6 @@ def card(title):
 class Window(QWidget):
     game_started = pyqtSignal()
     game_ended = pyqtSignal()
-    estop_changed = pyqtSignal(bool)
     turn_changed = pyqtSignal(str)
 
     def __init__(self):
@@ -99,8 +121,9 @@ class Window(QWidget):
         self.setWindowTitle("Chess Robot")
         self.setFixedWidth(420)
         self.rem = {"human": TOTAL, "robot": TOTAL}
-        self.active, self.running, self.estop = "human", False, False
+        self.active, self.running = "human", False
         self.last = time.monotonic()
+        self.arm_moving = False
 
         root = QVBoxLayout(self)
 
@@ -108,71 +131,73 @@ class Window(QWidget):
         row = QHBoxLayout()
         self.dials = {"human": Dial("human"), "robot": Dial("robot")}
         for d in self.dials.values():
-            d.clicked.connect(lambda _w: self.switch_turn())
             row.addWidget(d)
         root.addLayout(row)
 
         # buttons
         row = QHBoxLayout()
-        self.btn_estop = QPushButton("E-STOP")
-        self.btn_start = QPushButton("START")
-        for b in (self.btn_estop, self.btn_start):
-            b.setCheckable(True)
-            b.setFixedSize(84, 84)
-            b.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.btn_estop.toggled.connect(self._on_estop)
+        self.btn_start, self.btn_switch = QPushButton("START"), QPushButton("Switch")
+        self.btn_start.setCheckable(True)
+        for btn in (self.btn_start, self.btn_switch):
+            btn.setFixedSize(84, 84)
+            btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_start.toggled.connect(self._on_start)
-        row.addStretch(1);
-        row.addWidget(self.btn_estop)
-        row.addStretch(1);
+        self.btn_switch.pressed.connect(self.switch_turn)
+
+        row.addStretch(1)
         row.addWidget(self.btn_start)
+        row.addStretch(1)
+        row.addWidget(self.btn_switch)
         row.addStretch(1)
         root.addLayout(row)
 
         # info row
         row = QHBoxLayout()
         c, lay = card("ROBOT")
-        self.lbl_link, self.lbl_state = QLabel(), QLabel()
-        lay.addWidget(self.lbl_link)
+        self.lbl_state = QLabel()
         lay.addWidget(self.lbl_state)
         lay.addStretch(1)
         row.addWidget(c, 2)
 
-        c, lay = card("MOVES")
-        self.list = QListWidget()
-        lay.addWidget(self.list)
-        row.addWidget(c, 3)
-        c.setMinimumHeight(170)
         root.addLayout(row)
 
-        self.set_link(False)
         self.set_state("IDLE")
         self._sync()
         self.timer = QTimer(self)
         self.timer.timeout.connect(self._tick)
         self.timer.start(100)
 
+        self.threadpool = QThreadPool()
+
     # ---------------- incoming API
-    def set_link(self, ok):
-        self.lbl_link.setText("<span style='color:%s'>●</span>  %s" % (
-            "#e8e8ea" if ok else "#e5383b", "SERIAL ONLINE" if ok else "SERIAL OFFLINE"))
+    def progress_fn(self, data):
+        self.set_state(data)
+
+    def thread_complete(self, status):
+        self.arm_moving = False
+        self.set_state(status)
 
     def set_state(self, text):
         busy = text != "IDLE"
         self.lbl_state.setText("<span style='color:%s'>●</span>  %s" % (
             "#e5383b" if busy else "#6b6e78", text))
 
-    def add_move(self, who, text):
-        n = self.list.count() + 1
-        self.list.insertItem(0, "#%d   %s   %s" % (n, "H" if who == "human" else "R", text))
-
     def switch_turn(self, who=None):
-        if not self.running or self.estop:
+        if not self.running:
             return
         self.active = who or ("robot" if self.active == "human" else "human")
         self.last = time.monotonic()
         self.turn_changed.emit(self.active)
         self._sync()
+
+        if not self.arm_moving:
+            self.arm_moving = True
+            # Pass the function to execute
+            worker = Worker()  # Any other args, kwargs are passed to the run function
+            worker.signals.finished.connect(self.thread_complete)
+            worker.signals.progress.connect(self.progress_fn)
+            # Execute
+            self.threadpool.start(worker)
 
     # ---------------- internals
     def _on_start(self, on):
@@ -181,24 +206,16 @@ class Window(QWidget):
         if on:
             self.rem = {"human": TOTAL, "robot": TOTAL}
             self.active, self.last = "human", time.monotonic()
-            self.list.clear()
             self.game_started.emit()
         else:
             self.game_ended.emit()
         self._sync()
 
-    def _on_estop(self, on):
-        self.estop = on
-        self.btn_estop.setText("RELEASE" if on else "E-STOP")
-        self.last = time.monotonic()
-        self.set_state("HALTED" if on else "IDLE")
-        self.estop_changed.emit(on)
-        self._sync()
 
     def _tick(self):
         now = time.monotonic()
         dt, self.last = now - self.last, now
-        if self.running and not self.estop:
+        if self.running:
             self.rem[self.active] = max(0.0, self.rem[self.active] - dt)
             if self.rem[self.active] == 0.0:
                 self.btn_start.setChecked(False)  # ends game
@@ -206,11 +223,9 @@ class Window(QWidget):
 
     def _sync(self):
         for who, d in self.dials.items():
-            hot = self.running and not self.estop and who == self.active
+            hot = self.running and who == self.active
             if self.rem[who] <= 0:
                 st = "TIME UP"
-            elif self.estop:
-                st = "HALTED"
             elif who == self.active:
                 st = "RUNNING" if self.running else "READY"
             else:
@@ -224,7 +239,6 @@ if __name__ == "__main__":
     w = Window()
 
     # --- example wiring: replace with real backend calls ---
-    w.set_link(True)
-
+    w.turn_changed.connect(lambda who: print("turn ->", who))
     w.show()
     sys.exit(app.exec())

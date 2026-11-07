@@ -23,7 +23,6 @@ TEMP_LOC = PosTarget(np.array([0.12,0, GRIPPER_LENGTH + TUNE_HEIGHT])) #temp loc
 #load URDF files
 AL5DSolver = URDFRobot(r"C:\Users\natha\PycharmProjects\ChessBot\Robot Geometry\SimplifiedAL5DNoWrist.urdf") #used for IK solving
 AL5D = URDFRobot(r"C:\Users\natha\PycharmProjects\ChessBot\Robot Geometry\SimplifiedAL5D.urdf") #full arm including wrist - used for animation only
-ssc = serial.Serial("COM4", baudrate=115200)
 print(AL5DSolver)
 
 #DEFENITIONS ======================================
@@ -99,6 +98,11 @@ def move_gripper(state):
 #MAIN===========================================================
 def execute(uci, progress_callback):
     global ssc
+    if 'ssc' not in globals() or not ssc.is_open:
+        try:
+            ssc = serial.Serial("COM4", baudrate=115200)
+        except serial.SerialException as e:
+            return "AL5D not connected"
 
     progress_callback.emit("Computing path...")
     move_points = Move.standard_move(uci)
@@ -108,7 +112,11 @@ def execute(uci, progress_callback):
 
     #ensure gripper starts open
     g_angle = np.pi/2
-    move_gripper(g_angle)
+    try:
+        move_gripper(g_angle)
+    except serial.SerialException as e:
+        return "AL5D has been disconnected"
+
 
     progress_callback.emit("Arm moving...")
     for angles, pos in zip(arm_states, move_points[:,2]): #pos iterates through z heights to allow gripper change state detection
@@ -118,7 +126,9 @@ def execute(uci, progress_callback):
               f"#2 P{angle_to_pulse(angles[2], 2300, 670)}" \
               f"#3 P{angle_to_pulse(angles[3], 1900, 120, True)}" \
               f"T{MOVE_DURATION}\r".encode()
+
         ssc.write(cmd)
+
         # sleep between SSc writes to allow move to finish
         time.sleep(MOVE_DURATION / 1000 + 0.05)
 
@@ -126,3 +136,5 @@ def execute(uci, progress_callback):
             g_angle = 0 if g_angle else np.pi/2
             move_gripper(g_angle)
             time.sleep(MOVE_DURATION / 1000 + 0.05)
+
+    return "IDLE"

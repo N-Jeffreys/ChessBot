@@ -1,7 +1,6 @@
 import sys
 import math
 import time
-import AL5DController
 
 from PyQt6.QtCore import Qt, QTimer, QRectF, QPointF, QVariantAnimation, pyqtSignal
 from PyQt6.QtGui import (
@@ -602,7 +601,6 @@ class Window(QWidget):
 
         if self.active == "human":
             self._switch("robot")
-            AL5DController.move()
         else:
             self._switch("human")
 

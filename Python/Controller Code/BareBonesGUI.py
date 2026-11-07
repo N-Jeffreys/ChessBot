@@ -1,5 +1,4 @@
 import AL5DController
-import time
 
 from PyQt6.QtCore import (
     QObject,
@@ -7,6 +6,7 @@ from PyQt6.QtCore import (
     QThreadPool,
     pyqtSignal,
     pyqtSlot,
+    QTimer,
 )
 from PyQt6.QtWidgets import (
     QApplication,
@@ -18,27 +18,19 @@ from PyQt6.QtWidgets import (
 )
 
 class WorkerSignals(QObject):
-    finished = pyqtSignal()  # thread_id
-    error = pyqtSignal(tuple)
-    result = pyqtSignal(object)
+    finished = pyqtSignal(str)
     progress = pyqtSignal(str)  # progress info
 
 class Worker(QRunnable):
 
-    def __init__(self, fn, *args, **kwargs):
+    def __init__(self):
         super().__init__()
-        self.fn = fn
-        self.args = args
-        self.kwargs = kwargs
         self.signals = WorkerSignals()
-        # Add the callback to our kwargs
-        self.kwargs["progress_callback"] = self.signals.progress #assigns the kwarg 'progress_callback' of 'execute_this_fn' to the progress signal so it can be called from external function
 
     @pyqtSlot()
     def run(self):
-        result = self.fn(*self.args, **self.kwargs)
-        self.signals.result.emit(result)
-        self.signals.finished.emit()
+        status = AL5DController.execute("h1e5", self.signals.progress)
+        self.signals.finished.emit(status)
 
 class MainWindow(QMainWindow):
     def __init__(self, *args, **kwargs):
@@ -48,13 +40,20 @@ class MainWindow(QMainWindow):
 
         layout = QVBoxLayout()
 
-        self.label = QLabel("Start")
-        button = QPushButton("DANGER!")
-        button.pressed.connect(self.oh_no)
+        self.info_label = QLabel("Start")
+        self.timer_label = QLabel("Timer")
+        button = QPushButton("START")
+        button.pressed.connect(self.button_handler)
 
-        layout.addWidget(self.label)
+        layout.addWidget(self.info_label)
+        layout.addWidget(self.timer_label)
         layout.addWidget(button)
-        #self.label.setText("label")
+        #self.info_label.setText("label")
+
+        self.timer = QTimer()
+        self.timer.setInterval(1000)
+        self.timer.timeout.connect(self.recurring_timer)
+        self.timer.start()
 
         w = QWidget()
         w.setLayout(layout)
@@ -63,33 +62,29 @@ class MainWindow(QMainWindow):
         self.show()
 
         self.threadpool = QThreadPool()
-        thread_count = self.threadpool.maxThreadCount()
-        print(f"Multithreading with maximum {thread_count} threads")
+        # thread_count = self.threadpool.maxThreadCount()
+        # print(f"Multithreading with maximum {thread_count} threads")
 
     def progress_fn(self, data):
-            print(data)
+            self.info_label.setText(data)
 
-    def execute_this_fn(self, progress_callback):
-        AL5DController.execute("h1e5", progress_callback)
-        return "Done."
-
-    def print_output(self, s):
-        print(s)
-
-    def thread_complete(self):
+    def thread_complete(self, status):
         self.moving = False
-        print("THREAD COMPLETE!")
+        self.info_label.setText(status)
 
-    def oh_no(self):
+    def button_handler(self):
         if not self.moving:
             self.moving = True
             # Pass the function to execute
-            worker = Worker(self.execute_this_fn)  # Any other args, kwargs are passed to the run function
-            worker.signals.result.connect(self.print_output)
+            worker = Worker()  # Any other args, kwargs are passed to the run function
             worker.signals.finished.connect(self.thread_complete)
             worker.signals.progress.connect(self.progress_fn)
             # Execute
             self.threadpool.start(worker)
+
+    def recurring_timer(self):
+        self.counter += 1
+        self.timer_label.setText(f"Counter: {self.counter}")
 
 
 
