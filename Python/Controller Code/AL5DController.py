@@ -4,7 +4,7 @@ from roboticstoolbox.models.URDF.URDFRobot import URDFRobot
 from spatialmath import SE3
 import serial
 
-
+# used to store arm grab and clearance positions in single object
 class PosTarget:
   def __init__(self, pos):
     tpos = pos + [0,0, BOARD_CLEARANCE]
@@ -23,7 +23,7 @@ TEMP_LOC = PosTarget(np.array([0.12,0, GRIPPER_LENGTH + TUNE_HEIGHT])) #temp loc
 #load URDF files
 AL5DSolver = URDFRobot(r"C:\Users\natha\PycharmProjects\ChessBot\Robot Geometry\SimplifiedAL5DNoWrist.urdf") #used for IK solving
 AL5D = URDFRobot(r"C:\Users\natha\PycharmProjects\ChessBot\Robot Geometry\SimplifiedAL5D.urdf") #full arm including wrist - used for animation only
-print(AL5DSolver)
+#print(AL5DSolver)
 
 #DEFENITIONS ======================================
 
@@ -41,7 +41,7 @@ class Move:
         #offset the x,y coordinates by the offset of the board origin#
         start_coords += Z_OFFSET
         end_coords += Z_OFFSET
-        # offset the required target by the length of the gripper (gripper edn at coord)
+        # offset the required target by the length of the gripper (gripper end at coord)
         start_coords = PosTarget(np.append(start_coords, [GRIPPER_LENGTH+TUNE_HEIGHT])) 
         end_coords = PosTarget(np.append(end_coords, [GRIPPER_LENGTH+TUNE_HEIGHT]))
         # return trajectory points
@@ -61,7 +61,7 @@ class Move:
     def en_passant(uci): #CHECK WORKS WITH CHANGED AXIS
         start, end = Move.__move_calc(uci)
         #calculate the position of the victim
-        vict = PosTarget(start + [0,BOARD_SIDE/8,0]) #calculate the position of the victim piece
+        vict = PosTarget(start.move + [0,BOARD_SIDE/8,0]) #calculate the position of the victim piece
         return np.array([HOME, *vict.move, *TEMP_LOC.move, *start.move, *end.move, HOME])
 
     @staticmethod #complete MOVE INCOMPLETE
@@ -82,8 +82,8 @@ def angle_to_pulse(angle,pwmax,pwmin,invert_pos=False,invert_or=False,symetric=F
 def ikine(points):
     # convert to SE3 format for solver
     points_se3 = [SE3.Trans(p) for p in points]
-    # compute ik solution for each element of the path ignoring angle requirements | CHANGE TO IK JUST 4 REQUIRED POINTS
-    sol = AL5DSolver.ikine_LM(points_se3, mask=np.array([1, 1, 1, 0, 0, 0]))  # mask ignore rotation constraint
+    # compute ik solution for each element of the path ignoring angle requirements
+    sol = AL5DSolver.ikine_LM(points_se3, mask=np.array([1, 1, 1, 0, 0, 0]))  # mask ignores rotation constraint
     # compute and add the required angle keep wrist pointing down
     sol = np.column_stack((sol.q, [-sum(state[1:]) + np.pi / 2 for state in sol.q]))
 
@@ -98,25 +98,32 @@ def move_gripper(state):
 #MAIN===========================================================
 def execute(uci, progress_callback):
     global ssc
+
+    #check if ssc connection not set up
     if 'ssc' not in globals() or not ssc.is_open:
+        #if so try and connect
         try:
             ssc = serial.Serial("COM4", baudrate=115200)
+        #but if not connected
         except serial.SerialException as e:
             return "AL5D not connected"
 
+    #send data back to GUI
     progress_callback.emit("Computing path...")
+    #calculate required move points
     move_points = Move.standard_move(uci)
-    #angles to send to ssc board
     progress_callback.emit("Computing motor angles...")
-    arm_states = ikine(move_points)#traj.q)
+    #angles to send to ssc board
+    arm_states = ikine(move_points)
 
     #ensure gripper starts open
     g_angle = np.pi/2
+    #attempt to move gripper - if fails the ssc has been disconnected
     try:
         move_gripper(g_angle)
     except serial.SerialException as e:
+        #return message to output on GUI
         return "AL5D has been disconnected"
-
 
     progress_callback.emit("Arm moving...")
     for angles, pos in zip(arm_states, move_points[:,2]): #pos iterates through z heights to allow gripper change state detection
@@ -132,6 +139,7 @@ def execute(uci, progress_callback):
         # sleep between SSc writes to allow move to finish
         time.sleep(MOVE_DURATION / 1000 + 0.05)
 
+        #if the gripper is at board height (grip position) alternate the state of the gripper
         if pos <= GRIPPER_LENGTH + TUNE_HEIGHT:
             g_angle = 0 if g_angle else np.pi/2
             move_gripper(g_angle)

@@ -13,14 +13,24 @@ from PyQt6.QtCore import (
     pyqtSlot,
 )
 
-from PyQt6.QtGui import QPainter, QColor, QPen
+from PyQt6.QtGui import (
+    QPainter,
+    QColor,
+    QPen
+)
 from PyQt6.QtWidgets import (
-    QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
+    QApplication,
+    QWidget,
+    QVBoxLayout,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
     QFrame,
 )
 
 TOTAL = 600.0  # seconds per side
 
+#style sheet
 QSS = """
 QWidget { background:#141518; color:#e8e8ea; font-size:12px; }
 QFrame#card { background:#1d1e23; border:1px solid #2a2c32; border-radius:8px; }
@@ -36,39 +46,39 @@ QListWidget::item:hover { background:#2a2c32; }
 QListWidget::item:selected { background:#4a1a1d; color:#e8e8ea; }
 """
 
+#define generic thread signals
 class WorkerSignals(QObject):
-    finished = pyqtSignal(str)
+    finished = pyqtSignal(str)  # finish status/return value
     progress = pyqtSignal(str)  # progress info
 
+#define the thread class
 class Worker(QRunnable):
-
-    def __init__(self):
+    #passing in the function and kwargs allows Worker to be used for different threads
+    def __init__(self, fn, **kwargs):
         super().__init__()
-        self.signals = WorkerSignals()
+        self.fn = fn
+        self.kwargs = kwargs
+        self.signals = WorkerSignals() # attach thread signals
+        self.kwargs["progress_callback"] = self.signals.progress # must be included in any thread function being called
 
+    #runs when Worker thread setup
     @pyqtSlot()
     def run(self):
-        status = AL5DController.execute("h1e5", self.signals.progress)
+        status = self.fn(**self.kwargs)
         self.signals.finished.emit(status)
 
 
 class Dial(QWidget):
-    """Circular countdown; click to emit clicked(who)."""
-    clicked = pyqtSignal(str)
 
     def __init__(self, who):
         super().__init__()
+        #who: robot/human. rem: remaining time. hot: time remaining ring highlight status
         self.who, self.rem, self.hot, self.status = who, TOTAL, False, "STANDBY"
         self.setMinimumSize(170, 170)
-        #self.setCursor(Qt.CursorShape.PointingHandCursor)
 
     def set_state(self, rem, hot, status):
         self.rem, self.hot, self.status = rem, hot, status
         self.update()
-
-    # def mouseReleaseEvent(self, e):
-    #     if e.button() == Qt.MouseButton.LeftButton and self.rect().contains(e.position().toPoint()):
-    #         self.clicked.emit(self.who)
 
     def paintEvent(self, _):
         p = QPainter(self)
@@ -141,6 +151,7 @@ class Window(QWidget):
         for btn in (self.btn_start, self.btn_switch):
             btn.setFixedSize(84, 84)
             btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        #attach buttons to functions
         self.btn_start.toggled.connect(self._on_start)
         self.btn_switch.pressed.connect(self.switch_turn)
 
@@ -153,7 +164,7 @@ class Window(QWidget):
 
         # info row
         row = QHBoxLayout()
-        c, lay = card("ROBOT")
+        c, lay = card("ROBOT STATUS")
         self.lbl_state = QLabel()
         lay.addWidget(self.lbl_state)
         lay.addStretch(1)
@@ -170,30 +181,36 @@ class Window(QWidget):
         self.threadpool = QThreadPool()
 
     # ---------------- incoming API
+    #reports thread state (requires emit built in to thread function)
     def progress_fn(self, data):
         self.set_state(data)
 
     def thread_complete(self, status):
         self.arm_moving = False
         self.set_state(status)
+        if status == "IDLE":
+            self.switch_turn()
 
+    #set robot status message
     def set_state(self, text):
         busy = text != "IDLE"
         self.lbl_state.setText("<span style='color:%s'>●</span>  %s" % (
             "#e5383b" if busy else "#6b6e78", text))
 
     def switch_turn(self, who=None):
-        if not self.running:
+        #dont do anything if the arms moving or start not clicked
+        if not self.running or self.arm_moving:
             return
+
         self.active = who or ("robot" if self.active == "human" else "human")
         self.last = time.monotonic()
-        self.turn_changed.emit(self.active)
         self._sync()
 
-        if not self.arm_moving:
+        #set up the worker thread and signal caller functions
+        if self.active == "robot":
             self.arm_moving = True
             # Pass the function to execute
-            worker = Worker()  # Any other args, kwargs are passed to the run function
+            worker = Worker(AL5DController.execute, uci="a1d4")  # Any other args, kwargs are passed to the run function
             worker.signals.finished.connect(self.thread_complete)
             worker.signals.progress.connect(self.progress_fn)
             # Execute
@@ -206,9 +223,6 @@ class Window(QWidget):
         if on:
             self.rem = {"human": TOTAL, "robot": TOTAL}
             self.active, self.last = "human", time.monotonic()
-            self.game_started.emit()
-        else:
-            self.game_ended.emit()
         self._sync()
 
 
@@ -237,8 +251,5 @@ if __name__ == "__main__":
     app = QApplication(sys.argv)
     app.setStyleSheet(QSS)
     w = Window()
-
-    # --- example wiring: replace with real backend calls ---
-    w.turn_changed.connect(lambda who: print("turn ->", who))
     w.show()
     sys.exit(app.exec())
