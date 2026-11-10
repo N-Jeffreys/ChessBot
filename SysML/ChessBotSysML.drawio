@@ -14,10 +14,48 @@
     </mxGraphModel>
   </diagram>
   <diagram id="f4MCxvv4Vj6L4BFnx_KB" name="System Overview">
-    <mxGraphModel dx="1005" dy="653" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="900" dy="585" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
+        <mxCell id="0ckyni4fcP_ClUj0mzZ7-8" edge="1" parent="1" source="0ckyni4fcP_ClUj0mzZ7-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;" target="0ckyni4fcP_ClUj0mzZ7-5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="0ckyni4fcP_ClUj0mzZ7-9" edge="1" parent="1" source="0ckyni4fcP_ClUj0mzZ7-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;" target="0ckyni4fcP_ClUj0mzZ7-3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="400" y="285" />
+              <mxPoint x="400" y="135" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="0ckyni4fcP_ClUj0mzZ7-10" edge="1" parent="1" source="0ckyni4fcP_ClUj0mzZ7-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;" target="0ckyni4fcP_ClUj0mzZ7-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="0ckyni4fcP_ClUj0mzZ7-11" edge="1" parent="1" source="0ckyni4fcP_ClUj0mzZ7-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;" target="0ckyni4fcP_ClUj0mzZ7-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="0ckyni4fcP_ClUj0mzZ7-13" edge="1" parent="1" source="0ckyni4fcP_ClUj0mzZ7-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;" target="0ckyni4fcP_ClUj0mzZ7-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="0ckyni4fcP_ClUj0mzZ7-1" parent="1" style="shape=rect;html=1;overflow=fill;whiteSpace=wrap;align=center;" value="&lt;p style=&quot;margin:13px;&quot;&gt;&lt;b&gt;&lt;i&gt;Chess Bot System&lt;/i&gt;&lt;/b&gt;&lt;/p&gt;" vertex="1">
+          <mxGeometry height="70" width="160" x="425" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="0ckyni4fcP_ClUj0mzZ7-3" parent="1" style="shape=rect;html=1;overflow=fill;whiteSpace=wrap;align=center;" value="&lt;p style=&quot;margin:13px;&quot;&gt;&lt;b&gt;&lt;i&gt;Mission&lt;/i&gt;&lt;/b&gt;&lt;/p&gt;" vertex="1">
+          <mxGeometry height="70" width="160" x="160" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="0ckyni4fcP_ClUj0mzZ7-4" parent="1" style="shape=rect;html=1;overflow=fill;whiteSpace=wrap;align=center;" value="&lt;p style=&quot;margin:13px;&quot;&gt;&lt;b&gt;&lt;i&gt;Architecture&lt;/i&gt;&lt;/b&gt;&lt;/p&gt;" vertex="1">
+          <mxGeometry height="70" width="160" x="500" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="0ckyni4fcP_ClUj0mzZ7-5" parent="1" style="shape=rect;html=1;overflow=fill;whiteSpace=wrap;align=center;" value="&lt;p style=&quot;margin:13px;&quot;&gt;&lt;b&gt;&lt;i&gt;Environment&lt;/i&gt;&lt;/b&gt;&lt;/p&gt;" vertex="1">
+          <mxGeometry height="70" width="160" x="130" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="0ckyni4fcP_ClUj0mzZ7-6" parent="1" style="shape=rect;html=1;overflow=fill;whiteSpace=wrap;align=center;" value="&lt;p style=&quot;margin:13px;&quot;&gt;&lt;b&gt;&lt;i&gt;Other Systems&lt;/i&gt;&lt;/b&gt;&lt;/p&gt;" vertex="1">
+          <mxGeometry height="70" width="160" x="410" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="0ckyni4fcP_ClUj0mzZ7-7" parent="1" style="shape=rect;html=1;overflow=fill;whiteSpace=wrap;align=center;" value="&lt;p style=&quot;margin:13px;&quot;&gt;&lt;b&gt;&lt;i&gt;End User&lt;/i&gt;&lt;/b&gt;&lt;/p&gt;" vertex="1">
+          <mxGeometry height="70" width="160" x="680" y="310" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
