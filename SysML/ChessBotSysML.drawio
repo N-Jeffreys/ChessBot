@@ -1,6 +1,6 @@
-<mxfile host="app.diagrams.net" pages="4">
-  <diagram id="YGlux-FLc0GyvARa1msj" name="Main">
-    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+<mxfile host="app.diagrams.net" pages="5">
+  <diagram id="YGlux-FLc0GyvARa1msj" name="Diagram Navigation Overview">
+    <mxGraphModel dx="921" dy="599" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -8,13 +8,16 @@
           <mxGeometry height="460" width="880" x="180" y="130" as="geometry" />
         </mxCell>
         <mxCell id="AOS54GNb02LnWaCCtf-o-5" parent="1" style="shape=folder;xSize=90;align=left;spacingLeft=10;align=left;verticalAlign=top;spacingLeft=5;spacingTop=-4;tabWidth=120;tabHeight=20;tabPosition=left;html=1;recursiveResize=0;" value="Behavioral Diagrams" vertex="1">
-          <mxGeometry height="320" width="270" x="240" y="200" as="geometry" />
+          <mxGeometry height="100" width="185" x="250" y="200" as="geometry" />
         </mxCell>
-        <UserObject label="&amp;lt;&amp;lt;view&amp;gt;&amp;gt;&lt;br&gt;State Machine" link="data:page/id,gPAI5XttXldglodi4kzX" id="AOS54GNb02LnWaCCtf-o-19">
-          <mxCell parent="1" style="shape=folder;html=1;tabWidth=110;tabHeight=40;tabPosition=left;align=left;verticalAlign=top;spacingLeft=10;whiteSpace=wrap;" vertex="1">
-            <mxGeometry height="90" width="160" x="290" y="240" as="geometry" />
-          </mxCell>
-        </UserObject>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="f4MCxvv4Vj6L4BFnx_KB" name="System Overview">
+    <mxGraphModel dx="1005" dy="653" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
       </root>
     </mxGraphModel>
   </diagram>
@@ -429,7 +432,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="DTF7Gb-o23Z9DB9oAX2i" name="Use Case">
-    <mxGraphModel dx="1222" dy="743" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
