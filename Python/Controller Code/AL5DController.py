@@ -1,5 +1,6 @@
 import time
 import numpy as np
+from matplotlib import pyplot as plt
 from roboticstoolbox.models.URDF.URDFRobot import URDFRobot
 from spatialmath import SE3
 import serial
@@ -11,13 +12,13 @@ class PosTarget:
     self.move = np.array([tpos,pos,tpos])
 
 BOARD_SIDE = 0.2 #metres
-Z_OFFSET = np.array([0.15,BOARD_SIDE/2]) #board zero offset from robot origin (x forward)
+Z_OFFSET = np.array([0.25,BOARD_SIDE/2]) #board zero offset from robot origin (x forward)
 BOARD_CLEARANCE = 0.07 #clearance height over board and pieces in metres
 GRIPPER_LENGTH = 0.118 #in m. must equal gripper length par in URDF
-TUNE_HEIGHT = 0.03 #m tune the heigt that gripper grips
+TUNE_HEIGHT = 0.02 #m tune the height that gripper grips (+up)
 TIMEOUT = 1 #seconds -
 MOVE_DURATION = 1000 #duration of move sent to SSC in ms
-HOME = np.array([0.1,0, GRIPPER_LENGTH + TUNE_HEIGHT + BOARD_CLEARANCE])
+HOME = np.array([0.24,0, GRIPPER_LENGTH + TUNE_HEIGHT + BOARD_CLEARANCE])
 TEMP_LOC = PosTarget(np.array([0.12,0, GRIPPER_LENGTH + TUNE_HEIGHT])) #temp location to place pieces during castling move
 
 #load URDF files
@@ -99,6 +100,22 @@ def move_gripper(state):
 def execute(uci, progress_callback):
     global ssc
 
+    # calculate required move points
+    move_points = Move.standard_move(uci)
+    # send data back to GUI
+    #progress_callback.emit("Computing motor angles...")
+    # angles to send to ssc board
+    arm_states = ikine(move_points)
+
+    #plot 3d oints
+    # ax = plt.figure().add_subplot(projection='3d')
+    # ax.scatter(move_points[:, 0], move_points[:, 1], move_points[:, 2], marker="o")
+    # ax.set_aspect('equal')
+    # ax.set_xlabel('X')
+    # ax.set_ylabel('Y')
+    # ax.set_zlabel('Z')
+    # plt.show()
+
     #check if ssc connection not set up
     if 'ssc' not in globals() or not ssc.is_open:
         #if so try and connect
@@ -107,14 +124,6 @@ def execute(uci, progress_callback):
         #but if not connected
         except serial.SerialException as e:
             return "AL5D not connected"
-
-    #send data back to GUI
-    progress_callback.emit("Computing path...")
-    #calculate required move points
-    move_points = Move.standard_move(uci)
-    progress_callback.emit("Computing motor angles...")
-    #angles to send to ssc board
-    arm_states = ikine(move_points)
 
     #ensure gripper starts open
     g_angle = np.pi/2
@@ -146,3 +155,6 @@ def execute(uci, progress_callback):
             time.sleep(MOVE_DURATION / 1000 + 0.05)
 
     return "IDLE"
+
+
+#print(execute("d1f1"))

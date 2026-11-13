@@ -43,9 +43,9 @@
   </joint>
   <link name="forearm">
     <visual>
-      <origin xyz="0.092 0 0" rpy="0 1.57079632679 0" />
+      <origin xyz="0.185 0 0" rpy="0 1.57079632679 0" /> <!--0.092-->
       <geometry>
-        <cylinder radius="0.01" length="0.184" /> <!-- this was set from the CAD model which was incorrect -->
+        <cylinder radius="0.01" length="0.37" /> <!-- 0.184 this was set from the CAD model which was incorrect -->
       </geometry>
       <material name="grey" />
     </visual>
@@ -53,7 +53,7 @@
   <joint name="tool_fixed" type="fixed">
     <parent link="forearm" />
     <child link="tool0" />
-    <origin xyz="0.184 -0.01 0" rpy="0 0 0" /> <!-- gripper slightly offset sidways -->
+    <origin xyz="0.37 -0.01 0" rpy="0 0 0" /> <!-- 0.184. gripper slightly offset sidways -->
   </joint>
   <link name="tool0" />
 </robot>
