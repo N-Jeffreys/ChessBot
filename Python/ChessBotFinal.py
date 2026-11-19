@@ -402,7 +402,7 @@ def export_position(frames, model, output, confidence, base_offset):
     observations = []
     for frame_number, (frame1, frame2) in enumerate(frames, 1):
         print(f"Processing frame pair {frame_number}/{len(frames)}...")
-        paths = [output / "camera1_capture.jpg", output / "camera2_capture.jpg"]
+        paths = [output / "test-7.jpeg", output / "test-7.jpeg"]
         for frame, path in zip((frame1, frame2), paths):
             if not cv2.imwrite(str(path), frame):
                 raise RuntimeError(f"Could not save capture to {path}")
@@ -800,11 +800,11 @@ def startup_settings(args):
     print("\n" + "=" * 42)
     print("         CHESS ROBOT SETUP")
     print("=" * 42)
-    args.robot_color = choice("Robot colour", ("white", "black"), args.robot_color or "black")
-    args.initial_turn = choice("Who moves first", ("white", "black"), args.initial_turn or "white")
+    args.robot_color = choice("Robot colour", ("white", "black"), args.robot_color or "black") #replace with static reference
+    args.initial_turn = choice("Who moves first", ("white", "black"), args.initial_turn or "white") #replace with static reference
     while True:
         default_elo = str(args.elo) if args.elo is not None else "1500"
-        raw = input(f"Stockfish Elo (number, or 'full') [{default_elo}]: ").strip().lower() or default_elo
+        raw = input(f"Stockfish Elo (number, or 'full') [{default_elo}]: ").strip().lower() or default_elo #replace with static reference
         if raw == "full":
             args.elo = None
             break
@@ -950,7 +950,8 @@ setInterval(refresh,900);refresh();
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server, f'http://127.0.0.1:{server.server_port}/'
 
-def main():
+def main(progress_callback):
+    progress_callback.emit("initialising detection interface...")
     parser = argparse.ArgumentParser(description="Two stationary webcams -> chess-aware FEN")
     parser.add_argument("--camera1", type=int, default=0)
     parser.add_argument("--camera2", type=int, default=1)
@@ -971,7 +972,7 @@ def main():
     parser.add_argument("--castling", default="-", help="Initial castling rights: -, KQkq, etc.")
     args = parser.parse_args()
     try:
-        args = startup_settings(args)
+        args = startup_settings(args) # CLI options set in here - change 
     except (KeyboardInterrupt, EOFError):
         print("\nSetup cancelled.")
         return
@@ -990,12 +991,12 @@ def main():
                             args.think_time, args.castling)
     robot.publish("not_started", "Capture a board to start tracking.")
     model = YOLO(args.model)
-    cap1 = open_camera(args.camera1, args.width, args.height)
-    try:
-        cap2 = open_camera(args.camera2, args.width, args.height)
-    except Exception:
-        cap1.release()
-        raise
+    # cap1 = open_camera(args.camera1, args.width, args.height)
+    # try:
+    #     cap2 = open_camera(args.camera2, args.width, args.height)
+    # except Exception:
+    #     cap1.release()
+    #     raise
     corners1 = corners2 = None
     commands = queue.Queue()
     camera_frames = {}
@@ -1006,14 +1007,14 @@ def main():
     webbrowser.open(svg_url)
     try:
         while True:
-            ok1, frame1 = cap1.read()
-            ok2, frame2 = cap2.read()
-            if not ok1 or not ok2:
-                print("WARNING: a webcam frame was unavailable; check USB connection")
-                key = cv2.waitKey(100) & 0xFF
-                if key in (ord("q"), ord("Q"), 27):
-                    break
-                continue
+            ok1, frame1 = True, cv2.imread("extracted-data-DualWebcam/test-7.jpeg")#cap1.read()
+            ok2, frame2 = True, cv2.imread("extracted-data-DualWebcam/test-7.jpeg")#cap2.read()
+            # if not ok1 or not ok2:
+            #     print("WARNING: a webcam frame was unavailable; check USB connection")
+            #     key = cv2.waitKey(100) & 0xFF
+            #     if key in (ord("q"), ord("Q"), 27):
+            #         break
+            #     continue
             if corners1 is None:
                 corners1 = load_live_corners(frame1, "camera1", output)
             if corners2 is None:
@@ -1049,6 +1050,7 @@ def main():
             elif key in (ord("r"), ord("R")):
                 robot.reset()
             elif key == 32:
+                progress_callback.emit("capture in progress...")
                 if corners1 is None or corners2 is None:
                     print("Calibrate BOTH cameras first: press 1 and 2.")
                     continue
@@ -1056,8 +1058,8 @@ def main():
                 try:
                     frames = [(frame1.copy(), frame2.copy())]
                     for _ in range(args.frames - 1):
-                        ok_a, next1 = cap1.read()
-                        ok_b, next2 = cap2.read()
+                        ok_a, next1 = True, cv2.imread("extracted-data-DualWebcam/test-7.jpeg")#cap1.read()
+                        ok_b, next2 = True, cv2.imread("extracted-data-DualWebcam/test-7.jpeg")#cap2.read()
                         if not ok_a or not ok_b:
                             raise RuntimeError("A webcam frame was unavailable during capture")
                         frames.append((next1.copy(), next2.copy()))
@@ -1076,8 +1078,8 @@ def main():
         svg_server.shutdown()
         svg_server.server_close()
         robot.close()
-        cap1.release()
-        cap2.release()
+        # cap1.release()
+        # cap2.release()
         cv2.destroyAllWindows()
 
 

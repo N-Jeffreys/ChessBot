@@ -1,6 +1,7 @@
 import sys
 import time
 import AL5DController
+import ChessBotFinal
 
 from PyQt6.QtCore import (
     Qt,
@@ -190,6 +191,9 @@ class Window(QWidget):
         self.set_state(status)
         if status == "IDLE":
             self.switch_turn()
+        else:
+            self._on_start(False)
+            self.btn_start.setChecked(False)
 
     #set robot status message
     def set_state(self, text):
@@ -210,7 +214,7 @@ class Window(QWidget):
         if self.active == "robot":
             self.arm_moving = True
             # Pass the function to execute
-            worker = Worker(AL5DController.execute, uci="a1d4")  # Any other args, kwargs are passed to the run function
+            worker = Worker(ChessBotFinal.main) #(AL5DController.main, uci="d4d1")  # Any other args, kwargs are passed to the run function
             worker.signals.finished.connect(self.thread_complete)
             worker.signals.progress.connect(self.progress_fn)
             # Execute

@@ -16,15 +16,15 @@ def ssc_send(a1,a2,a3,a4,agripper):
 
     duration = 1000
     cmd = f"#0 P{angle_to_pulse(a1,2250,450,True, symetric=True)}" \
-          f"#1 P{angle_to_pulse(a2,2300,650, invert_or=True)}" \
-          f"#2 P{angle_to_pulse(a3,2300,670)}" \
+          f"#1 P{angle_to_pulse(a2,2230,650, invert_or=True)}" \
+          f"#2 P{angle_to_pulse(a3,2330,670)}" \
           f"#3 P{angle_to_pulse(a4,1900,120, True)}" \
-          f"#5 P{angle_to_pulse(agripper,2200,500, True) }" \
+          f"#4 P{angle_to_pulse(agripper,2500,1000, True) }" \
           f"T{duration}\r".encode()
     ssc.write(cmd)
 
 
-ssc_send(0,0,0,np.pi/2,0)
+ssc_send(0,-2.5,2.5,np.pi/2,np.pi/2)
 #0.0  -2.40117122  2.16163719  1.81033036
 
 
