@@ -503,7 +503,8 @@ def confirmed_start(observed):
     print("\nComplete starting layout detected (" + label + " orientation).")
     print("This can correct mistaken king/queen/bishop labels using the starting setup.")
     while True:
-        answer = input("Is this a NEW game in the usual starting arrangement? [y/n]: ").strip().lower()
+        answer = "y" #input("Is this a NEW game in the usual starting arrangement? [y/n]: ").strip().lower()
+        print("starting new game assumed standard starting position")
         if answer in ("y", "yes"):
             return candidate, "confirmed_standard_" + label
         if answer in ("n", "no"):
@@ -656,8 +657,10 @@ class RobotController:
                       "To: " + move["to"], "Notation: " + move["san"],
                       "UCI: " + move["uci"], "Move type: " + move["move_type"],
                       "Promotion: " + (move["promotion"] or "none")]
+            uci_callback.emit(move["uci"])
         (self.output / "robot_move.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
         print("ROBOT:", status, "-", message)
+
 
     def setup_engine(self):
         if self.engine is None:
@@ -782,54 +785,57 @@ class RobotController:
 
 def startup_settings(args):
     """Interactive setup, remembering only the Stockfish executable location."""
-    config_file = Path(__file__).resolve().with_name("chess_robot_settings.json")
-    saved_path = ""
-    if config_file.exists():
-        try:
-            saved_path = json.loads(config_file.read_text(encoding="utf-8")).get("engine", "")
-        except (OSError, ValueError, TypeError):
-            pass
-
-    def choice(label, options, default):
-        while True:
-            value = input(f"{label} ({'/'.join(options)}) [{default}]: ").strip().lower() or default
-            if value in options:
-                return value
-            print("Please enter " + " or ".join(options) + ".")
-
-    print("\n" + "=" * 42)
-    print("         CHESS ROBOT SETUP")
-    print("=" * 42)
-    args.robot_color = choice("Robot colour", ("white", "black"), args.robot_color or "black") #replace with static reference
-    args.initial_turn = choice("Who moves first", ("white", "black"), args.initial_turn or "white") #replace with static reference
-    while True:
-        default_elo = str(args.elo) if args.elo is not None else "1500"
-        raw = input(f"Stockfish Elo (number, or 'full') [{default_elo}]: ").strip().lower() or default_elo #replace with static reference
-        if raw == "full":
-            args.elo = None
-            break
-        try:
-            args.elo = int(raw)
-            if args.elo > 0:
-                break
-        except ValueError:
-            pass
-        print("Enter a positive Elo number or 'full'.")
-
-    default_path = str(args.engine) if args.engine else saved_path
-    while True:
-        prompt = f"Stockfish executable path [{default_path}]: " if default_path else "Stockfish executable path: "
-        raw = input(prompt).strip().strip('"') or default_path
-        path = Path(raw).expanduser()
-        if path.is_file():
-            args.engine = path
-            break
-        print("File not found. Enter the full path to the Stockfish .exe file.")
-    try:
-        config_file.write_text(json.dumps({"engine": str(args.engine)}, indent=2), encoding="utf-8")
-    except OSError as exc:
-        print(f"Could not save engine path for next time: {exc}")
-    print("\nStarting dual-webcam chess detector...\n")
+    # config_file = Path(__file__).resolve().with_name("chess_robot_settings.json")
+    # saved_path = ""
+    # if config_file.exists():
+    #     try:
+    #         saved_path = json.loads(config_file.read_text(encoding="utf-8")).get("engine", "")
+    #     except (OSError, ValueError, TypeError):
+    #         pass
+    #
+    # def choice(label, options, default):
+    #     while True:
+    #         value = input(f"{label} ({'/'.join(options)}) [{default}]: ").strip().lower() or default
+    #         if value in options:
+    #             return value
+    #         print("Please enter " + " or ".join(options) + ".")
+    #
+    # print("\n" + "=" * 42)
+    # print("         CHESS ROBOT SETUP")
+    # print("=" * 42)
+    # args.robot_color = choice("Robot colour", ("white", "black"), args.robot_color or "black") #replace with static reference
+    # args.initial_turn = choice("Who moves first", ("white", "black"), args.initial_turn or "white") #replace with static reference
+    # while True:
+    #     default_elo = str(args.elo) if args.elo is not None else "1500"
+    #     raw = input(f"Stockfish Elo (number, or 'full') [{default_elo}]: ").strip().lower() or default_elo #replace with static reference
+    #     if raw == "full":
+    #         args.elo = None
+    #         break
+    #     try:
+    #         args.elo = int(raw)
+    #         if args.elo > 0:
+    #             break
+    #     except ValueError:
+    #         pass
+    #     print("Enter a positive Elo number or 'full'.")
+    #
+    # default_path = str(args.engine) if args.engine else saved_path
+    # while True:
+    #     prompt = f"Stockfish executable path [{default_path}]: " if default_path else "Stockfish executable path: "
+    #     raw = input(prompt).strip().strip('"') or default_path
+    #     path = Path(raw).expanduser()
+    #     if path.is_file():
+    #         args.engine = path
+    #         break
+    #     print("File not found. Enter the full path to the Stockfish .exe file.")
+    # try:
+    #     config_file.write_text(json.dumps({"engine": str(args.engine)}, indent=2), encoding="utf-8")
+    # except OSError as exc:
+    #     print(f"Could not save engine path for next time: {exc}")
+    # print("\nStarting dual-webcam chess detector...\n")
+    args.robot_color = "black"
+    args.initial_turn = "black"
+    args.engine = Path("C:\\Users\\natha\\PycharmProjects\\ChessBot\\Python\\stockfish\\stockfish-windows-x86-64-universal.exe").expanduser()
     return args
 
 
@@ -950,8 +956,17 @@ setInterval(refresh,900);refresh();
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server, f'http://127.0.0.1:{server.server_port}/'
 
-def main(progress_callback):
+def main(progress_cb, uci_cb, command_queue):
+    #global commands  # command queue - added to allow access from caller code
+    global progress_callback
+    global uci_callback
+    progress_callback = progress_cb
+    uci_callback = uci_cb
+
+    commands = command_queue
+
     progress_callback.emit("initialising detection interface...")
+
     parser = argparse.ArgumentParser(description="Two stationary webcams -> chess-aware FEN")
     parser.add_argument("--camera1", type=int, default=0)
     parser.add_argument("--camera2", type=int, default=1)
@@ -998,13 +1013,14 @@ def main(progress_callback):
     #     cap1.release()
     #     raise
     corners1 = corners2 = None
-    commands = queue.Queue()
+    #commands = queue.Queue()
     camera_frames = {}
     camera_lock = threading.Lock()
     svg_server, svg_url = start_dashboard(output, commands, camera_frames, camera_lock)
     print("Chess Robot dashboard:", svg_url)
     print("Use the dashboard buttons; console prompts are still used for confirmations/recovery.")
     webbrowser.open(svg_url)
+    progress_callback.emit("waiting for move recomendation...")
     try:
         while True:
             ok1, frame1 = True, cv2.imread("extracted-data-DualWebcam/test-7.jpeg")#cap1.read()

@@ -17,14 +17,13 @@ BOARD_CLEARANCE = 0.1 #clearance height over board and pieces in metres
 GRIPPER_LENGTH = 0.118 #in m. must equal gripper length par in URDF
 TUNE_HEIGHT = 0.04 #m tune the height that gripper grips (+up)
 TIMEOUT = 1 #seconds -
-MOVE_SPEED = 500 #speed of move sent to SSC in uS per second
-GRIP_SPEED = 1000
-HOME = np.array([0.1,0, GRIPPER_LENGTH + TUNE_HEIGHT + BOARD_CLEARANCE])
+MOVE_SPEED = 0.2 #speed of move in m/s
+GRIP_TIME = 0.2 #s
+HOME = [0.1,0, GRIPPER_LENGTH + TUNE_HEIGHT + BOARD_CLEARANCE]
 TEMP_LOC = PosTarget(np.array([0.12,0, GRIPPER_LENGTH + TUNE_HEIGHT])) #temp location to place pieces during castling move
 
 #load URDF files
 AL5DSolver = URDFRobot(r"C:\Users\natha\PycharmProjects\ChessBot\Robot Geometry\SimplifiedAL5DNoWrist.urdf") #used for IK solving
-#AL5D = URDFRobot(r"C:\Users\natha\PycharmProjects\ChessBot\Robot Geometry\SimplifiedAL5D.urdf") #full arm including wrist - used for animation only
 #print(AL5DSolver)
 
 #DEFENITIONS ======================================
@@ -52,24 +51,24 @@ class Move:
     @staticmethod
     def standard_move(uci):
         start, end = Move.__move_calc(uci)
-        return np.array([HOME, *start.move, *end.move,  HOME])
+        return np.array([*start.move, *end.move,  HOME])
 
     @staticmethod
     def attack(uci):
         start,end = Move.__move_calc(uci)
-        return np.array([HOME, *end.move, *TEMP_LOC.move, *start.move, *end.move, HOME])
+        return np.array([*end.move, *TEMP_LOC.move, *start.move, *end.move, HOME])
 
     @staticmethod
     def en_passant(uci): #CHECK WORKS WITH CHANGED AXIS
         start, end = Move.__move_calc(uci)
         #calculate the position of the victim
         vict = PosTarget(start.move + [0,BOARD_SIDE/8,0]) #calculate the position of the victim piece
-        return np.array([HOME, *vict.move, *TEMP_LOC.move, *start.move, *end.move, HOME])
+        return np.array([*vict.move, *TEMP_LOC.move, *start.move, *end.move, HOME])
 
     @staticmethod #complete MOVE INCOMPLETE
     def castle(uci):
         start, end = Move.__move_calc(uci)
-        return np.array([HOME, end.move, TEMP_LOC.move, start.move, end.move, HOME])
+        return np.array([end.move, TEMP_LOC.move, start.move, end.move, HOME])
 
 #servo class stroes tunings for each servo
 class Servo:
@@ -80,7 +79,6 @@ class Servo:
         self.invert_pos = invert_pos
         self.invert_or = invert_or
         self.symetric = symetric
-        self.last_pulse = -1
 
     # convert angle in rad to pulse ms
     def pulse(self, angle):
@@ -91,35 +89,30 @@ class Servo:
             pulse = int(np.interp(angle, [amin, amax], [self.pwmax, self.pwmin]))
         else:
             pulse =  int(np.interp(angle, [amin, amax], [self.pwmin, self.pwmax]))
-
-        #determine the distance being moved based on the last pulse to allow dynamic wait time. if first signal asssume longest move
-        distance = abs(pulse - self.last_pulse) if self.last_pulse > 0 else 2500
-        self.last_pulse = pulse
-        return pulse, distance
+        return pulse
 
 def ikine(points):
     # convert to SE3 format for solver
     points_se3 = [SE3.Trans(p) for p in points]
     # compute ik solution for each element of the path ignoring angle requirements
     sol = AL5DSolver.ikine_LM(points_se3, mask=np.array([1, 1, 1, 0, 0, 0]))  # mask ignores rotation constraint
-    # compute and add the required angle keep wrist pointing down
+    # compute and add the required angle keep wrist pointing down skippinf the base rotation angle
     sol = np.column_stack((sol.q, [-sum(state[1:]) + np.pi / 2 for state in sol.q]))
-
     return sol
 
-def move_motors(angles_list, speed):
+def move_motors(angles_list, duration):
     global ssc
     cmd=""
+    max_dist = 0
     for index, angle in enumerate(angles_list):
         if not angle is None:
-            pulse, distance = servo_list[index].pulse(angle)
+            pulse = servo_list[index].pulse(angle)
             cmd += f"#{index}P{pulse}"
-
-    cmd += f"S{speed}\r"
-    print(cmd)
+            
+    cmd += f"T{duration*1000}\r"
     ssc.write(cmd.encode())
     # sleep between SSc writes to allow move to finish
-    time.sleep(speed/distance + 0.05)
+    time.sleep(duration+0.05)
 
 #instantiate servos
 base_servo = Servo(2250, 450, True, symetric=True)
@@ -131,47 +124,48 @@ servo_list = [base_servo, shoulder_servo, elbow_servo, wrist_servo, gripper_serv
 
 
 #MAIN===========================================================
-def main(uci):#, progress_callback):
+
+def main(uci, progress_callback):
     global ssc
+    g_angle = np.pi / 2 #start gripper open
 
-    # calculate required move points
-    if uci =="home":
-        move_points = HOME
-    else:
-        move_points = Move.standard_move(uci)
-
-    # angles to send to ssc board
-    arm_states = ikine(move_points)
-
-    #check if ssc connection not set up
-    if 'ssc' not in globals() or not ssc.is_open:
-        #if so try and connect
-        try:
-            ssc = serial.Serial("COM4", baudrate=115200)
-        #but if not connected
-        except serial.SerialException as e:
-            return "AL5D not connected"
-
-    #ensure gripper starts open
-    g_angle = np.pi/2
-    #attempt to move gripper - if fails the ssc has been disconnected
     try:
-        move_motors([None,None,None,None,g_angle], GRIP_SPEED)
-    except serial.SerialException as e:
+        # check if ssc connection not set up
+        if 'ssc' not in globals() or not ssc.is_open:
+            # if so try and connect
+            ssc = serial.Serial("COM4", baudrate=115200)
+
+        # calculate required move points
+        if uci =="home":
+            move_points = np.array([HOME,HOME])
+            arm_angles = ikine(move_points)
+            move_motors([*arm_angles[0], g_angle], 1)
+        else:
+            move_points = Move.standard_move(uci)
+
+            # angles to send to ssc board
+            arm_angles = ikine(move_points)
+            last_pos = HOME
+
+            progress_callback.emit("arm moving...")
+
+            for angles, pos in zip(arm_angles, move_points): #pos iterates through z heights to allow gripper change state detection
+                distance = np.linalg.norm(pos-last_pos)
+                last_pos = pos
+                duration = distance/MOVE_SPEED
+                move_motors([*angles, None], duration)
+
+                #if the gripper is at board height (grip position) alternate the state of the gripper
+                if pos[2] <= GRIPPER_LENGTH + TUNE_HEIGHT:
+                    g_angle = 0 if g_angle else np.pi/2
+                    move_motors([None,None,None,None,g_angle], GRIP_TIME)
+
+        return "IDLE"
+
+    except serial.SerialException:
         #return message to output on GUI
-        return "AL5D has been disconnected"
-
-    #progress_callback.emit("Arm moving...")
-    for angles, pos in zip(arm_states, move_points[:,2]): #pos iterates through z heights to allow gripper change state detection
-        move_motors([*angles, None], MOVE_SPEED)
-
-        #if the gripper is at board height (grip position) alternate the state of the gripper
-        if pos <= GRIPPER_LENGTH + TUNE_HEIGHT:
-            g_angle = 0 if g_angle else np.pi/2
-            move_motors([None,None,None,None,g_angle], GRIP_SPEED)
-
-    return "IDLE"
+        return "AL5D not connected"
 
 #runs only if module run directly (for debugging)
 if __name__ == "__main__":
-    print(main("e1h1"))
+    print(main("home"))
