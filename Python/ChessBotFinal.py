@@ -402,7 +402,7 @@ def export_position(frames, model, output, confidence, base_offset):
     observations = []
     for frame_number, (frame1, frame2) in enumerate(frames, 1):
         print(f"Processing frame pair {frame_number}/{len(frames)}...")
-        paths = [output / "test-7.jpeg", output / "test-7.jpeg"]
+        paths = [output / "view1.jpg", output / "view2.jpg"]
         for frame, path in zip((frame1, frame2), paths):
             if not cv2.imwrite(str(path), frame):
                 raise RuntimeError(f"Could not save capture to {path}")
@@ -498,12 +498,13 @@ def write_board_outputs(board, output):
 
 def confirmed_start(observed):
     label, candidate = starting_layout(observed)
+    #return candidate, "confirmed_standard_" + label #bypassed input
     if candidate is None:
         return observed, "not_standard"
     print("\nComplete starting layout detected (" + label + " orientation).")
     print("This can correct mistaken king/queen/bishop labels using the starting setup.")
     while True:
-        answer = "y" #input("Is this a NEW game in the usual starting arrangement? [y/n]: ").strip().lower()
+        answer = "y"#input("Is this a NEW game in the usual starting arrangement? [y/n]: ").strip().lower()
         print("starting new game assumed standard starting position")
         if answer in ("y", "yes"):
             return candidate, "confirmed_standard_" + label
@@ -657,7 +658,7 @@ class RobotController:
                       "To: " + move["to"], "Notation: " + move["san"],
                       "UCI: " + move["uci"], "Move type: " + move["move_type"],
                       "Promotion: " + (move["promotion"] or "none")]
-            uci_callback.emit(move["uci"])
+            move_callback.emit(move["uci"], move["move_type"])
         (self.output / "robot_move.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
         print("ROBOT:", status, "-", message)
 
@@ -833,8 +834,8 @@ def startup_settings(args):
     # except OSError as exc:
     #     print(f"Could not save engine path for next time: {exc}")
     # print("\nStarting dual-webcam chess detector...\n")
-    args.robot_color = "black"
-    args.initial_turn = "black"
+    args.robot_color = "white"
+    args.initial_turn = "white"
     args.engine = Path("C:\\Users\\natha\\PycharmProjects\\ChessBot\\Python\\stockfish\\stockfish-windows-x86-64-universal.exe").expanduser()
     return args
 
@@ -956,13 +957,14 @@ setInterval(refresh,900);refresh();
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server, f'http://127.0.0.1:{server.server_port}/'
 
-def main(progress_cb, uci_cb, command_queue):
-    #global commands  # command queue - added to allow access from caller code
+def main(progress_cb, move_cb, command_queue):
+    #global callbacks to main GUI thread
     global progress_callback
-    global uci_callback
+    global move_callback
     progress_callback = progress_cb
-    uci_callback = uci_cb
+    move_callback = move_cb
 
+    #passed from the mian GUI thread to allow external access
     commands = command_queue
 
     progress_callback.emit("initialising detection interface...")
@@ -987,7 +989,7 @@ def main(progress_cb, uci_cb, command_queue):
     parser.add_argument("--castling", default="-", help="Initial castling rights: -, KQkq, etc.")
     args = parser.parse_args()
     try:
-        args = startup_settings(args) # CLI options set in here - change 
+        args = startup_settings(args) # CLI options set in here - change
     except (KeyboardInterrupt, EOFError):
         print("\nSetup cancelled.")
         return
@@ -1006,14 +1008,14 @@ def main(progress_cb, uci_cb, command_queue):
                             args.think_time, args.castling)
     robot.publish("not_started", "Capture a board to start tracking.")
     model = YOLO(args.model)
-    # cap1 = open_camera(args.camera1, args.width, args.height)
-    # try:
-    #     cap2 = open_camera(args.camera2, args.width, args.height)
-    # except Exception:
-    #     cap1.release()
-    #     raise
+    cap1 = open_camera(args.camera1, args.width, args.height)
+    try:
+        cap2 = open_camera(args.camera2, args.width, args.height)
+    except Exception:
+        cap1.release()
+        raise
     corners1 = corners2 = None
-    #commands = queue.Queue()
+    #commands = queue.Queue() #removed as queue now passed in as parameter
     camera_frames = {}
     camera_lock = threading.Lock()
     svg_server, svg_url = start_dashboard(output, commands, camera_frames, camera_lock)
@@ -1023,14 +1025,14 @@ def main(progress_cb, uci_cb, command_queue):
     progress_callback.emit("waiting for move recomendation...")
     try:
         while True:
-            ok1, frame1 = True, cv2.imread("extracted-data-DualWebcam/test-7.jpeg")#cap1.read()
-            ok2, frame2 = True, cv2.imread("extracted-data-DualWebcam/test-7.jpeg")#cap2.read()
-            # if not ok1 or not ok2:
-            #     print("WARNING: a webcam frame was unavailable; check USB connection")
-            #     key = cv2.waitKey(100) & 0xFF
-            #     if key in (ord("q"), ord("Q"), 27):
-            #         break
-            #     continue
+            ok1, frame1 = cap1.read()#True, cv2.imread("extracted-data-DualWebcam/test-7.jpeg")#
+            ok2, frame2 = cap2.read()#True, cv2.imread("extracted-data-DualWebcam/test-7.jpeg")#
+            if not ok1 or not ok2:
+                print("WARNING: a webcam frame was unavailable; check USB connection")
+                key = cv2.waitKey(100) & 0xFF
+                if key in (ord("q"), ord("Q"), 27):
+                    break
+                continue
             if corners1 is None:
                 corners1 = load_live_corners(frame1, "camera1", output)
             if corners2 is None:
@@ -1074,8 +1076,8 @@ def main(progress_cb, uci_cb, command_queue):
                 try:
                     frames = [(frame1.copy(), frame2.copy())]
                     for _ in range(args.frames - 1):
-                        ok_a, next1 = True, cv2.imread("extracted-data-DualWebcam/test-7.jpeg")#cap1.read()
-                        ok_b, next2 = True, cv2.imread("extracted-data-DualWebcam/test-7.jpeg")#cap2.read()
+                        ok_a, next1 = cap1.read()#True, cv2.imread("extracted-data-DualWebcam/test-7.jpeg")#
+                        ok_b, next2 = cap2.read()#True, cv2.imread("extracted-data-DualWebcam/test-7.jpeg")#
                         if not ok_a or not ok_b:
                             raise RuntimeError("A webcam frame was unavailable during capture")
                         frames.append((next1.copy(), next2.copy()))
@@ -1094,8 +1096,8 @@ def main(progress_cb, uci_cb, command_queue):
         svg_server.shutdown()
         svg_server.server_close()
         robot.close()
-        # cap1.release()
-        # cap2.release()
+        cap1.release()
+        cap2.release()
         cv2.destroyAllWindows()
 
 

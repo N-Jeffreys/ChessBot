@@ -7,20 +7,22 @@ import serial
 
 # used to store arm grab and clearance positions in single object
 class PosTarget:
-  def __init__(self, pos):
-    tpos = pos + [0,0, BOARD_CLEARANCE]
-    self.move = np.array([tpos,pos,tpos])
+    def __init__(self, pos):
+        self.pos = pos
+        tpos = pos + [0,0, BOARD_CLEARANCE]
+        self.move = np.array([tpos,pos,tpos])
 
-BOARD_SIDE = 0.211 #metres
-Z_OFFSET = np.array([0.14,BOARD_SIDE/2-0.01]) #board zero offset from robot origin (x forward)
-BOARD_CLEARANCE = 0.1 #clearance height over board and pieces in metres
-GRIPPER_LENGTH = 0.118 #in m. must equal gripper length par in URDF
-TUNE_HEIGHT = 0.04 #m tune the height that gripper grips (+up)
-TIMEOUT = 1 #seconds -
-MOVE_SPEED = 0.2 #speed of move in m/s
+#!! X=FORWARD | POS FORMAT = [x,y,z]!!
+BOARD_SIDE = 0.215 #0.294 #metres
+Z_OFFSET = np.array([0.138,BOARD_SIDE/2+0.005]) #board zero offset from robot origin (x forward)
+BOARD_CLEARANCE = 0.1 #lift height over board and pieces in metres
+GRIPPER_LENGTH = 0.16 #from hinge
+TUNE_HEIGHT = 0.01 #m tune the height that gripper grips (+up)
+DYN_TUNE_HEIGHT = -0.015 #m dynamic tune height proportional to dist of gripper from base origin (defines maximum adjustment)
+MOVE_SPEED = 0.1 #speed of move in m/s
 GRIP_TIME = 0.2 #s
-HOME = [0.1,0, GRIPPER_LENGTH + TUNE_HEIGHT + BOARD_CLEARANCE]
-TEMP_LOC = PosTarget(np.array([0.12,0, GRIPPER_LENGTH + TUNE_HEIGHT])) #temp location to place pieces during castling move
+HOME = [0,0.1, GRIPPER_LENGTH + TUNE_HEIGHT + BOARD_CLEARANCE]
+TEMP_LOC = PosTarget(np.array([0.15,-0.2, GRIPPER_LENGTH + TUNE_HEIGHT])) #temp location to place pieces during castling move
 
 #load URDF files
 AL5DSolver = URDFRobot(r"C:\Users\natha\PycharmProjects\ChessBot\Robot Geometry\SimplifiedAL5DNoWrist.urdf") #used for IK solving
@@ -42,9 +44,12 @@ class Move:
         #offset the x,y coordinates by the offset of the board origin#
         start_coords += Z_OFFSET
         end_coords += Z_OFFSET
+        #calculate the dynamic tuning height to account for gripper height inconsistency
+        dyn_tune_start = np.interp([ssquarex], [1, 8], [0, 1]) * DYN_TUNE_HEIGHT
+        dyn_tune_end = np.interp([esquarex], [1, 8], [0, 1]) * DYN_TUNE_HEIGHT
         # offset the required target by the length of the gripper (gripper end at coord)
-        start_coords = PosTarget(np.append(start_coords, [GRIPPER_LENGTH+TUNE_HEIGHT])) 
-        end_coords = PosTarget(np.append(end_coords, [GRIPPER_LENGTH+TUNE_HEIGHT]))
+        start_coords = PosTarget(np.append(start_coords, [GRIPPER_LENGTH+TUNE_HEIGHT+dyn_tune_start]))
+        end_coords = PosTarget(np.append(end_coords, [GRIPPER_LENGTH+TUNE_HEIGHT+dyn_tune_end]))
         # return trajectory points
         return [start_coords, end_coords]
 
@@ -54,7 +59,7 @@ class Move:
         return np.array([*start.move, *end.move,  HOME])
 
     @staticmethod
-    def attack(uci):
+    def capture(uci):
         start,end = Move.__move_calc(uci)
         return np.array([*end.move, *TEMP_LOC.move, *start.move, *end.move, HOME])
 
@@ -103,7 +108,6 @@ def ikine(points):
 def move_motors(angles_list, duration):
     global ssc
     cmd=""
-    max_dist = 0
     for index, angle in enumerate(angles_list):
         if not angle is None:
             pulse = servo_list[index].pulse(angle)
@@ -115,17 +119,17 @@ def move_motors(angles_list, duration):
     time.sleep(duration+0.05)
 
 #instantiate servos
-base_servo = Servo(2250, 450, True, symetric=True)
+base_servo = Servo(2240, 500, True, symetric=True)
 shoulder_servo = Servo(2230, 650, invert_or=True)
 elbow_servo = Servo(2330, 670)
 wrist_servo = Servo(1900, 120, True)
-gripper_servo = Servo(2500, 1000, True)
+gripper_servo = Servo(2500, 600, True)
 servo_list = [base_servo, shoulder_servo, elbow_servo, wrist_servo, gripper_servo]
 
 
 #MAIN===========================================================
-
-def main(uci, progress_callback):
+#add move type
+def main(uci, move_type, progress_callback):
     global ssc
     g_angle = np.pi / 2 #start gripper open
 
@@ -137,11 +141,18 @@ def main(uci, progress_callback):
 
         # calculate required move points
         if uci =="home":
+            #ikine must recieve multiple points
             move_points = np.array([HOME,HOME])
             arm_angles = ikine(move_points)
             move_motors([*arm_angles[0], g_angle], 1)
         else:
-            move_points = Move.standard_move(uci)
+            match move_type:
+                case "move":
+                    move_points = Move.standard_move(uci)
+                case "capture":
+                    move_points = Move.capture(uci)
+
+
 
             # angles to send to ssc board
             arm_angles = ikine(move_points)
@@ -149,14 +160,15 @@ def main(uci, progress_callback):
 
             progress_callback.emit("arm moving...")
 
-            for angles, pos in zip(arm_angles, move_points): #pos iterates through z heights to allow gripper change state detection
+            for index, angles_pos in enumerate(zip(arm_angles, move_points)): #pos iterates through z heights to allow gripper change state detection
+                angles, pos = angles_pos
                 distance = np.linalg.norm(pos-last_pos)
                 last_pos = pos
                 duration = distance/MOVE_SPEED
                 move_motors([*angles, None], duration)
 
-                #if the gripper is at board height (grip position) alternate the state of the gripper
-                if pos[2] <= GRIPPER_LENGTH + TUNE_HEIGHT:
+                #if the gripper is at a pickup/putdoen position alternate the gripper
+                if (index+2) % 3 == 0:
                     g_angle = 0 if g_angle else np.pi/2
                     move_motors([None,None,None,None,g_angle], GRIP_TIME)
 
@@ -168,4 +180,4 @@ def main(uci, progress_callback):
 
 #runs only if module run directly (for debugging)
 if __name__ == "__main__":
-    print(main("home"))
+    print(main("h7h5","move", None))

@@ -48,27 +48,30 @@ QListWidget::item:hover { background:#2a2c32; }
 QListWidget::item:selected { background:#4a1a1d; color:#e8e8ea; }
 """
 
-#define generic thread signals
+#define move worker thread signals
 class MoveWorkerSignals(QObject):
     finished = pyqtSignal(str)  # finish status/return value
     progress = pyqtSignal(str)  # progress info
 
 #define the thread class
 class MoveWorker(QRunnable):
-    def __init__(self, uci):
+    def __init__(self, uci, move_type):
         super().__init__()
         self.uci = uci
+        self.move_type = move_type
         self.signals = MoveWorkerSignals() # attach thread signals
 
     #runs when Worker thread setup
     @pyqtSlot()
     def run(self):
-        status = AL5DController.main(progress_callback = self.signals.progress, uci=self.uci)
+        status = AL5DController.main(uci=self.uci, move_type=self.move_type, progress_callback = self.signals.progress)
+        #print(self.move_type)
         self.signals.finished.emit(status)
 
+#define chess worker thread signals
 class ChessWorkerSignals(QObject):
     progress = pyqtSignal(str)
-    uci = pyqtSignal(str)
+    move = pyqtSignal(str, str)
 
 class ChessWorker(QRunnable):
     def __init__(self):
@@ -79,8 +82,10 @@ class ChessWorker(QRunnable):
     #runs when Worker thread setup
     @pyqtSlot()
     def run(self):
-        ChessBotFinal.main(progress_cb = self.signals.progress, uci_cb=self.signals.uci, command_queue=self.commands)
+        ChessBotFinal.main(progress_cb = self.signals.progress, move_cb=self.signals.move, command_queue=self.commands)
+        print("chess engine terminated")
 
+    #allows commands to be added to the command queue to control chessbotfinal
     @pyqtSlot(str)
     def add_command(self, command):
         self.commands.put(command)
@@ -139,9 +144,6 @@ def card(title):
 
 
 class Window(QWidget):
-    # game_started = pyqtSignal()
-    # game_ended = pyqtSignal()
-    capture_board = pyqtSignal(str)
 
     def __init__(self):
         super().__init__()
@@ -198,14 +200,10 @@ class Window(QWidget):
 
         self.threadpool = QThreadPool()
 
-        self.chess_worker = ChessWorker()
-        self.chess_worker.signals.progress.connect(self.capture_progress)
-        self.chess_worker.signals.uci.connect(self.move_arm)
-
         #move tho arm to the home position
         self.arm_moving = True
         # Pass the function to execute
-        setup = MoveWorker("home")  # Any other args, kwargs are passed to the run function
+        setup = MoveWorker("home", "move")  # Any other args, kwargs are passed to the run function
         setup.signals.progress.connect(self.progress)
         # Execute
         self.threadpool.start(setup)
@@ -221,11 +219,11 @@ class Window(QWidget):
     def game_ended(self):
         pass
 
-    def move_arm(self, uci):
+    def move_arm(self, uci, move_type):
         self.arm_moving = True
         self.set_state(uci)
         # Pass the function to execute
-        move_worker = MoveWorker(uci)  # Any other args, kwargs are passed to the run function
+        move_worker = MoveWorker(uci, move_type)  # Any other args, kwargs are passed to the run function
         #connect incoming data
         move_worker.signals.progress.connect(self.progress)
         move_worker.signals.finished.connect(self.move_complete)
@@ -237,6 +235,8 @@ class Window(QWidget):
         self.set_state(status)
         if status == "IDLE":
             self.switch_turn()
+            #capture updated board state
+            #self.chess_worker.add_command("capture")
         else:
             self._on_start(False)
             self.btn_start.setChecked(False)
@@ -270,10 +270,19 @@ class Window(QWidget):
             self.active, self.last = "robot", time.monotonic()
 
             # Execute chessBot Final thread
+            #must be booted from scratch rather than recalling worker or code breaks
+            self.chess_worker = ChessWorker()
+            self.chess_worker.signals.progress.connect(self.capture_progress)
+            self.chess_worker.signals.move.connect(self.move_arm)
             self.threadpool.start(self.chess_worker)
 
             #send capture command to the command queue for the ChessBotFinal code - same as clicking capture button in web interface
             self.chess_worker.add_command("capture")
+        else:
+            #print("error")
+            self.chess_worker.add_command("quit")
+            self.set_state("game stopped")
+
         self._sync()
 
 
