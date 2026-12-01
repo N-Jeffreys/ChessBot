@@ -743,6 +743,7 @@ class RobotController:
         write_board_outputs(camera_to_engine(self.tracked, self.orientation), self.output)
         if self.tracked.is_game_over(claim_draw=True):
             self.publish("game_over", "Game is over; no move recommended.")
+            progress_callback.emit("game over") #indicate game finished to handler thread
             return
         if self.tracked.turn != self.robot_color:
             self.publish("waiting_for_opponent", "It is the opponent's turn.")

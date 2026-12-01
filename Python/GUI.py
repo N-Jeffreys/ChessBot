@@ -70,8 +70,8 @@ class MoveWorker(QRunnable):
 
 #define chess worker thread signals
 class ChessWorkerSignals(QObject):
-    progress = pyqtSignal(str)
-    move = pyqtSignal(str, str)
+    progress = pyqtSignal(str) #progress information port
+    move = pyqtSignal(str, str) #move command
 
 class ChessWorker(QRunnable):
     def __init__(self):
@@ -214,10 +214,11 @@ class Window(QWidget):
         self.set_state(data)
 
     def capture_progress(self, data):
+        #if game over shutdown and output to GUI
+        if data == "game over":
+            self._on_start(False)
+            self.btn_start.setChecked(False)
         self.set_state(data)
-
-    def game_ended(self):
-        pass
 
     def move_arm(self, uci, move_type):
         self.arm_moving = True
@@ -238,6 +239,7 @@ class Window(QWidget):
             #capture updated board state
             #self.chess_worker.add_command("capture")
         else:
+            #on error shutdown game
             self._on_start(False)
             self.btn_start.setChecked(False)
 
@@ -279,7 +281,7 @@ class Window(QWidget):
             #send capture command to the command queue for the ChessBotFinal code - same as clicking capture button in web interface
             self.chess_worker.add_command("capture")
         else:
-            #print("error")
+            #sutdown chess engine and output info to GUI
             self.chess_worker.add_command("quit")
             self.set_state("game stopped")
 
