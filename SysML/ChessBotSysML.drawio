@@ -625,27 +625,18 @@
     </mxGraphModel>
   </diagram>
   <diagram id="Q2g-To8ES8efGBoxfC6H" name="Block Definition Diagram">
-    <mxGraphModel dx="1222" dy="743" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="8038" dy="5363" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="e0mvH-wRcQ2B8xTdAe74-1" parent="1" style="html=1;shape=mxgraph.sysml.package;html=1;overflow=fill;whiteSpace=wrap;labelX=127.5;" value="&lt;p style=&quot;margin:0px;margin-top:4px;margin-left:10px;text-align:left;&quot;&gt;&lt;b&gt;bdd&lt;/b&gt;&amp;nbsp;System Level&lt;/p&gt;" vertex="1">
-          <mxGeometry height="120" width="760" x="40" y="40" as="geometry" />
-        </mxCell>
-        <mxCell id="MU0DaeLUOfkE1fW2Rdnx-1" parent="1" style="html=1;shape=mxgraph.sysml.package;html=1;overflow=fill;whiteSpace=wrap;labelX=160;" value="&lt;p style=&quot;margin:0px;margin-top:4px;margin-left:10px;text-align:left;&quot;&gt;&lt;b&gt;bdd&lt;/b&gt;&amp;nbsp;Subsystem Level&lt;/p&gt;" vertex="1">
-          <mxGeometry height="120" width="760" x="40" y="180" as="geometry" />
-        </mxCell>
-        <mxCell id="MU0DaeLUOfkE1fW2Rdnx-2" parent="1" style="html=1;shape=mxgraph.sysml.package;html=1;overflow=fill;whiteSpace=wrap;labelX=160;" value="&lt;p style=&quot;margin:0px;margin-top:4px;margin-left:10px;text-align:left;&quot;&gt;&lt;b&gt;bdd&lt;/b&gt;&amp;nbsp;Node Level&lt;/p&gt;" vertex="1">
-          <mxGeometry height="120" width="760" x="40" y="320" as="geometry" />
-        </mxCell>
-        <mxCell id="MU0DaeLUOfkE1fW2Rdnx-3" parent="1" style="html=1;shape=mxgraph.sysml.package;html=1;overflow=fill;whiteSpace=wrap;labelX=160;" value="&lt;p style=&quot;margin:0px;margin-top:4px;margin-left:10px;text-align:left;&quot;&gt;&lt;b&gt;bdd&lt;/b&gt;&amp;nbsp;Component L&lt;span style=&quot;background-color: transparent; color: light-dark(#000000, var(--ge-light-color, #ffffff));&quot;&gt;evel&lt;/span&gt;&lt;/p&gt;" vertex="1">
-          <mxGeometry height="120" width="760" x="40" y="460" as="geometry" />
+          <mxGeometry height="610" width="760" x="40" y="40" as="geometry" />
         </mxCell>
         <mxCell id="MU0DaeLUOfkE1fW2Rdnx-4" parent="1" style="shape=rect;html=1;overflow=fill;whiteSpace=wrap;align=center;" value="&lt;p&gt;&amp;lt;&amp;lt;System&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;Robot chess arm opponent&lt;/b&gt;&lt;/p&gt;" vertex="1">
           <mxGeometry height="80" width="160" x="334" y="60" as="geometry" />
         </mxCell>
         <mxCell id="MU0DaeLUOfkE1fW2Rdnx-5" parent="1" style="shape=rect;html=1;overflow=fill;whiteSpace=wrap;align=center;" value="&lt;p&gt;&amp;lt;&amp;lt;Subsystem&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;Chess Board Detection&lt;/b&gt;&lt;/p&gt;" vertex="1">
-          <mxGeometry height="80" width="160" x="160" y="210" as="geometry" />
+          <mxGeometry height="80" width="160" x="90" y="220" as="geometry" />
         </mxCell>
         <mxCell id="MU0DaeLUOfkE1fW2Rdnx-6" parent="1" style="shape=rect;html=1;overflow=fill;whiteSpace=wrap;align=center;" value="&lt;p&gt;&amp;lt;&amp;lt;Subsystem&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;Chess AI&lt;/b&gt;&lt;/p&gt;" vertex="1">
           <mxGeometry height="80" width="160" x="350" y="210" as="geometry" />
@@ -654,7 +645,7 @@
           <mxGeometry height="80" width="160" x="540" y="210" as="geometry" />
         </mxCell>
         <mxCell id="MU0DaeLUOfkE1fW2Rdnx-8" parent="1" style="shape=rect;html=1;overflow=fill;whiteSpace=wrap;align=center;" value="&lt;p&gt;&amp;lt;&amp;lt;Subsystem&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;Chess Board Detection&lt;/b&gt;&lt;/p&gt;" vertex="1">
-          <mxGeometry height="80" width="160" x="70" y="350" as="geometry" />
+          <mxGeometry height="80" width="160" x="90" y="370" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
