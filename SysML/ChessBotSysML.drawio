@@ -470,7 +470,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="DTF7Gb-o23Z9DB9oAX2i" name="Use Case">
-    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="652" dy="357" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -478,19 +478,19 @@
           <mxGeometry height="500" width="750" x="50" y="70" as="geometry" />
         </mxCell>
         <mxCell id="pDdtl4_Hq_I32oq3bkh7-2" parent="1" style="shape=umlActor;html=1;verticalLabelPosition=bottom;verticalAlign=top;align=center;labelPerimeter=1;" value="User" vertex="1">
-          <mxGeometry height="60" width="30" x="90" y="210" as="geometry" />
+          <mxGeometry height="60" width="30" x="90" y="290" as="geometry" />
         </mxCell>
         <mxCell id="pDdtl4_Hq_I32oq3bkh7-3" parent="1" style="fontStyle=0;html=1;whiteSpace=wrap;labelPosition=center;verticalLabelPosition=middle;align=center;verticalAlign=top;" value="ChessBot" vertex="1">
           <mxGeometry height="430" width="545" x="235" y="110" as="geometry" />
         </mxCell>
-        <mxCell id="pDdtl4_Hq_I32oq3bkh7-4" parent="1" style="shape=ellipse;html=1;strokeWidth=3;fontStyle=1;whiteSpace=wrap;align=center;perimeter=ellipsePerimeter;" value="Chess board" vertex="1">
-          <mxGeometry height="60" width="120" x="260" y="260" as="geometry" />
+        <mxCell id="pDdtl4_Hq_I32oq3bkh7-4" parent="1" style="shape=ellipse;html=1;strokeWidth=3;fontStyle=1;whiteSpace=wrap;align=center;perimeter=ellipsePerimeter;" value="Interact With&amp;nbsp;&lt;div&gt;Chess board&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="260" y="290" as="geometry" />
         </mxCell>
         <mxCell id="BUKvS7nvbBh0dJNomxYS-2" parent="1" style="html=1;shape=mxgraph.sysml.package;overflow=fill;labelX=162;align=left;spacingLeft=5;verticalAlign=top;spacingTop=-3;movable=1;resizable=1;rotatable=1;deletable=1;editable=1;locked=0;connectable=1;" value="&lt;p style=&quot;margin:0px;margin-top:4px;margin-left:5px;text-align:left;&quot;&gt;&lt;b&gt;uc&lt;/b&gt;&amp;nbsp;Chess AI Features&lt;/p&gt;" vertex="1">
-          <mxGeometry height="190" width="350" x="390" y="290" as="geometry" />
+          <mxGeometry height="190" width="350" x="400" y="320" as="geometry" />
         </mxCell>
         <mxCell id="pDdtl4_Hq_I32oq3bkh7-5" parent="1" style="shape=ellipse;html=1;strokeWidth=3;fontStyle=1;whiteSpace=wrap;align=center;perimeter=ellipsePerimeter;" value="AI Robot Chess Board Detection System" vertex="1">
-          <mxGeometry height="60" width="120" x="440" y="360" as="geometry" />
+          <mxGeometry height="60" width="120" x="437.5" y="400" as="geometry" />
         </mxCell>
         <mxCell id="pDdtl4_Hq_I32oq3bkh7-6" edge="1" parent="1" source="pDdtl4_Hq_I32oq3bkh7-2" style="endArrow=none;startArrow=none;endFill=0;startFill=0;endSize=8;html=1;verticalAlign=bottom;labelBackgroundColor=none;strokeWidth=3;rounded=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="pDdtl4_Hq_I32oq3bkh7-4" value="">
           <mxGeometry relative="1" width="160" as="geometry">
@@ -498,11 +498,11 @@
             <mxPoint x="290" y="250" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="pDdtl4_Hq_I32oq3bkh7-7" parent="1" style="shape=ellipse;html=1;strokeWidth=3;fontStyle=1;whiteSpace=wrap;align=center;perimeter=ellipsePerimeter;" value="Robot Arm" vertex="1">
-          <mxGeometry height="60" width="120" x="380" y="170" as="geometry" />
+        <mxCell id="pDdtl4_Hq_I32oq3bkh7-7" parent="1" style="shape=ellipse;html=1;strokeWidth=3;fontStyle=1;whiteSpace=wrap;align=center;perimeter=ellipsePerimeter;" value="Robot Arm Making Chess Move" vertex="1">
+          <mxGeometry height="60" width="120" x="530" y="170" as="geometry" />
         </mxCell>
         <mxCell id="pDdtl4_Hq_I32oq3bkh7-8" parent="1" style="shape=ellipse;html=1;strokeWidth=3;fontStyle=1;whiteSpace=wrap;align=center;perimeter=ellipsePerimeter;" value="AI Robot Chess Move System" vertex="1">
-          <mxGeometry height="60" width="120" x="595" y="360" as="geometry" />
+          <mxGeometry height="60" width="120" x="592.5" y="400" as="geometry" />
         </mxCell>
         <mxCell id="pDdtl4_Hq_I32oq3bkh7-9" edge="1" parent="1" source="pDdtl4_Hq_I32oq3bkh7-4" style="endArrow=none;startArrow=none;endFill=0;startFill=0;endSize=8;html=1;verticalAlign=bottom;labelBackgroundColor=none;strokeWidth=3;rounded=0;defaultLabelBackgroundColor=page;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" target="pDdtl4_Hq_I32oq3bkh7-7" value="">
           <mxGeometry relative="1" width="160" as="geometry">
