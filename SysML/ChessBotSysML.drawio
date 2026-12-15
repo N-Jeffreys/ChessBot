@@ -550,7 +550,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="qXG-PPTmvD86CvF5fX9n-12" parent="1" style="html=1;shape=mxgraph.sysml.package;overflow=fill;labelX=162;align=left;spacingLeft=5;verticalAlign=top;spacingTop=-3;movable=1;resizable=1;rotatable=1;deletable=1;editable=1;locked=0;connectable=1;" value="&lt;p style=&quot;margin:0px;margin-top:4px;margin-left:5px;text-align:left;&quot;&gt;&lt;b&gt;uc&lt;/b&gt;&amp;nbsp;ChessBotUseCase&lt;/p&gt;" vertex="1">
-          <mxGeometry height="500" width="670" x="60" y="710" as="geometry" />
+          <mxGeometry height="500" width="700" x="60" y="710" as="geometry" />
         </mxCell>
         <mxCell id="qXG-PPTmvD86CvF5fX9n-13" parent="1" style="shape=umlActor;html=1;verticalLabelPosition=bottom;verticalAlign=top;align=center;labelPerimeter=1;" value="User" vertex="1">
           <mxGeometry height="60" width="30" x="80" y="930" as="geometry" />
@@ -565,7 +565,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="qXG-PPTmvD86CvF5fX9n-29" parent="1" style="shape=umlActor;html=1;verticalLabelPosition=bottom;verticalAlign=top;align=center;labelPerimeter=1;" value="Chess Robot" vertex="1">
-          <mxGeometry height="60" width="30" x="660" y="930" as="geometry" />
+          <mxGeometry height="60" width="30" x="700" y="930" as="geometry" />
         </mxCell>
         <mxCell id="qXG-PPTmvD86CvF5fX9n-30" parent="1" style="shape=ellipse;html=1;strokeWidth=3;fontStyle=1;whiteSpace=wrap;align=center;perimeter=ellipsePerimeter;" value="User Start Game" vertex="1">
           <mxGeometry height="60" width="120" x="200" y="930" as="geometry" />
@@ -662,6 +662,21 @@
             <mxPoint x="40" y="770" as="sourcePoint" />
             <mxPoint x="90" y="720" as="targetPoint" />
           </mxGeometry>
+        </mxCell>
+        <mxCell id="qXG-PPTmvD86CvF5fX9n-54" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontColor=#FF3333;" value="3.1" vertex="1">
+          <mxGeometry height="30" width="60" x="300" y="760" as="geometry" />
+        </mxCell>
+        <mxCell id="qXG-PPTmvD86CvF5fX9n-55" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontColor=#FF3333;" value="1.1" vertex="1">
+          <mxGeometry height="30" width="60" x="300" y="840" as="geometry" />
+        </mxCell>
+        <mxCell id="qXG-PPTmvD86CvF5fX9n-56" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontColor=#FF3333;" value="7.4" vertex="1">
+          <mxGeometry height="30" width="60" x="300" y="920" as="geometry" />
+        </mxCell>
+        <mxCell id="qXG-PPTmvD86CvF5fX9n-61" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontColor=#FF3333;" value="3.2" vertex="1">
+          <mxGeometry height="30" width="60" x="320" y="1025" as="geometry" />
+        </mxCell>
+        <mxCell id="qXG-PPTmvD86CvF5fX9n-62" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontColor=#FF3333;" value="3.6" vertex="1">
+          <mxGeometry height="30" width="60" x="300" y="1080" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
