@@ -208,6 +208,13 @@ class Window(QWidget):
         # Execute
         self.threadpool.start(setup)
 
+        # Execute chessBot Final thread
+        # must be booted from scratch rather than recalling worker or code breaks
+        self.chess_worker = ChessWorker()
+        self.chess_worker.signals.progress.connect(self.capture_progress)
+        self.chess_worker.signals.move.connect(self.move_arm)
+        self.threadpool.start(self.chess_worker)
+
     # ---------------- incoming API
     #reports thread state (requires emit built in to thread function)
     def progress(self, data):
@@ -237,7 +244,7 @@ class Window(QWidget):
         if status == "IDLE":
             self.switch_turn()
             #capture updated board state
-            #self.chess_worker.add_command("capture")
+            self.chess_worker.add_command("capture")
         else:
             #on error shutdown game
             self._on_start(False)
@@ -271,18 +278,11 @@ class Window(QWidget):
             self.rem = {"human": TOTAL, "robot": TOTAL}
             self.active, self.last = "robot", time.monotonic()
 
-            # Execute chessBot Final thread
-            #must be booted from scratch rather than recalling worker or code breaks
-            self.chess_worker = ChessWorker()
-            self.chess_worker.signals.progress.connect(self.capture_progress)
-            self.chess_worker.signals.move.connect(self.move_arm)
-            self.threadpool.start(self.chess_worker)
-
             #send capture command to the command queue for the ChessBotFinal code - same as clicking capture button in web interface
             self.chess_worker.add_command("capture")
         else:
             #sutdown chess engine and output info to GUI
-            self.chess_worker.add_command("quit")
+            #self.chess_worker.add_command("quit")
             self.set_state("game stopped")
 
         self._sync()

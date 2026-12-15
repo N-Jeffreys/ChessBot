@@ -53,7 +53,7 @@
   <joint name="tool_fixed" type="fixed">
     <parent link="forearm" />
     <child link="tool0" />
-    <origin xyz="0.305 -0.015 0" rpy="0 0 0" /> <!-- 0.184. gripper slightly offset sidways -->
+    <origin xyz="0.305 -0.01 0" rpy="0 0 0" /> <!-- 0.184. gripper slightly offset sidways -->
   </joint>
   <link name="tool0" />
 </robot>

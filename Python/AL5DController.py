@@ -1,5 +1,6 @@
 import time
 import numpy as np
+from scipy.interpolate import CubicSpline
 from matplotlib import pyplot as plt
 from roboticstoolbox.models.URDF.URDFRobot import URDFRobot
 from spatialmath import SE3
@@ -14,15 +15,16 @@ class PosTarget:
 
 #!! X=FORWARD | POS FORMAT = [x,y,z]!!
 BOARD_SIDE = 0.215 #0.294 #metres
-Z_OFFSET = np.array([0.138,BOARD_SIDE/2+0.005]) #board zero offset from robot origin (x forward)
+Z_OFFSET = np.array([0.14,BOARD_SIDE/2]) #board zero offset from robot origin (x forward)
 BOARD_CLEARANCE = 0.1 #lift height over board and pieces in metres
-GRIPPER_LENGTH = 0.16 #from hinge
-TUNE_HEIGHT = 0.01 #m tune the height that gripper grips (+up)
-DYN_TUNE_HEIGHT = -0.015 #m dynamic tune height proportional to dist of gripper from base origin (defines maximum adjustment)
+GRIPPER_LENGTH = 0.163 #from hinge
+TUNE_HEIGHT = 0.003 #m tune the height that gripper grips (+up)
+DYN_TUNE_Y = np.array([0,0,0.06,0.03,0])#m dynamic tune factor across robot reach. cubic spline
+DYN_TUNE_X = np.array([0,0.14,0.3,0.37,0.5])#x coords of spline control points
 MOVE_SPEED = 0.1 #speed of move in m/s
 GRIP_TIME = 0.2 #s
 HOME = [0,0.1, GRIPPER_LENGTH + TUNE_HEIGHT + BOARD_CLEARANCE]
-TEMP_LOC = PosTarget(np.array([0.15,-0.2, GRIPPER_LENGTH + TUNE_HEIGHT])) #temp location to place pieces during castling move
+TEMP_LOC = PosTarget(np.array([0,0.12, GRIPPER_LENGTH + TUNE_HEIGHT])) #capture drop locaion
 
 #load URDF files
 AL5DSolver = URDFRobot(r"C:\Users\natha\PycharmProjects\ChessBot\Robot Geometry\SimplifiedAL5DNoWrist.urdf") #used for IK solving
@@ -33,47 +35,63 @@ AL5DSolver = URDFRobot(r"C:\Users\natha\PycharmProjects\ChessBot\Robot Geometry\
 #class handles UCI to coordinate conversion and offset corrections. returns appropriate ove sequence for various standard moves
 class Move:
     @staticmethod
-    def __move_calc(uci):
+    def __move_calc(square):
         #URDF treats x axis as angle 0 / forward
         #convert to square values (1-8)
-        ssquarex, ssquarey  = int(uci[1]),ord(uci[0]) - 96
-        esquarex, esquarey = int(uci[3]),ord(uci[2]) - 96
+        squarex, squarey  = int(square[1]),ord(square[0]) - 96
         #convert to x,y coordinates based on board side length. flip y coordinates
-        start_coords = np.interp([ssquarex, ssquarey], [1,8], [0,BOARD_SIDE])*np.array([1,-1])
-        end_coords = np.interp([esquarex, esquarey], [1,8], [0,BOARD_SIDE])*np.array([1,-1])
+        coords = np.interp([squarex, squarey], [1,8], [0,BOARD_SIDE])*np.array([1,-1])
         #offset the x,y coordinates by the offset of the board origin#
-        start_coords += Z_OFFSET
-        end_coords += Z_OFFSET
-        #calculate the dynamic tuning height to account for gripper height inconsistency
-        dyn_tune_start = np.interp([ssquarex], [1, 8], [0, 1]) * DYN_TUNE_HEIGHT
-        dyn_tune_end = np.interp([esquarex], [1, 8], [0, 1]) * DYN_TUNE_HEIGHT
+        coords += Z_OFFSET
         # offset the required target by the length of the gripper (gripper end at coord)
-        start_coords = PosTarget(np.append(start_coords, [GRIPPER_LENGTH+TUNE_HEIGHT+dyn_tune_start]))
-        end_coords = PosTarget(np.append(end_coords, [GRIPPER_LENGTH+TUNE_HEIGHT+dyn_tune_end]))
+        coords = PosTarget(np.append(coords, [GRIPPER_LENGTH+TUNE_HEIGHT]))
         # return trajectory points
-        return [start_coords, end_coords]
+        return coords
 
     @staticmethod
-    def standard_move(uci):
-        start, end = Move.__move_calc(uci)
+    def standard_move(sq1,sq2):
+        start, end = Move.__move_calc(sq1), Move.__move_calc(sq2)
         return np.array([*start.move, *end.move,  HOME])
 
     @staticmethod
-    def capture(uci):
-        start,end = Move.__move_calc(uci)
+    def capture(sq1,sq2):
+        start,end = Move.__move_calc(sq1), Move.__move_calc(sq2)
         return np.array([*end.move, *TEMP_LOC.move, *start.move, *end.move, HOME])
 
     @staticmethod
-    def en_passant(uci): #CHECK WORKS WITH CHANGED AXIS
-        start, end = Move.__move_calc(uci)
+    def en_passant(sq1,sq2): #only works if robot playing white
+        start, end = Move.__move_calc(sq1), Move.__move_calc(sq2)
         #calculate the position of the victim
-        vict = PosTarget(start.move + [0,BOARD_SIDE/8,0]) #calculate the position of the victim piece
+        vict = PosTarget(end.pos + [-BOARD_SIDE/8,0,0]) #calculate the position of the victim piece
         return np.array([*vict.move, *TEMP_LOC.move, *start.move, *end.move, HOME])
 
-    @staticmethod #complete MOVE INCOMPLETE
-    def castle(uci):
-        start, end = Move.__move_calc(uci)
-        return np.array([end.move, TEMP_LOC.move, start.move, end.move, HOME])
+    @staticmethod #currently only works if robot playing white
+    def castle_qs():
+        r_start, r_end = Move.__move_calc("a1"),Move.__move_calc("d1")
+        k_start, k_end = Move.__move_calc("e1"),Move.__move_calc("c1")
+        return np.array([*r_start.move,  *r_end.move, *k_start.move, *k_end.move, HOME])
+
+    @staticmethod
+    def castle_ks():
+        r_start, r_end = Move.__move_calc("h1"),Move.__move_calc("f1")
+        k_start, k_end = Move.__move_calc("e1"),Move.__move_calc("g1")
+        return np.array([*r_start.move,  *r_end.move, *k_start.move, *k_end.move, HOME])
+
+    @staticmethod
+    def test(uci_string):
+        squares = np.array([a + b for a, b in zip(uci_string[::2], uci_string[1::2])])
+        moves = np.array([])
+        print(squares)
+        for square in squares:
+            move = Move.__move_calc(square)
+            print(move.move)
+            np.append(moves, [*move.move])
+
+        print(moves)
+        return moves
+
+
+
 
 #servo class stroes tunings for each servo
 class Servo:
@@ -99,7 +117,7 @@ class Servo:
 def ikine(points):
     # convert to SE3 format for solver
     points_se3 = [SE3.Trans(p) for p in points]
-    # compute ik solution for each element of the path ignoring angle requirements
+    # compute ik solution for each element of the path ignoring angle requirements for the hand section
     sol = AL5DSolver.ikine_LM(points_se3, mask=np.array([1, 1, 1, 0, 0, 0]))  # mask ignores rotation constraint
     # compute and add the required angle keep wrist pointing down skippinf the base rotation angle
     sol = np.column_stack((sol.q, [-sum(state[1:]) + np.pi / 2 for state in sol.q]))
@@ -108,6 +126,7 @@ def ikine(points):
 def move_motors(angles_list, duration):
     global ssc
     cmd=""
+
     for index, angle in enumerate(angles_list):
         if not angle is None:
             pulse = servo_list[index].pulse(angle)
@@ -119,7 +138,7 @@ def move_motors(angles_list, duration):
     time.sleep(duration+0.05)
 
 #instantiate servos
-base_servo = Servo(2240, 500, True, symetric=True)
+base_servo = Servo(2240, 460, True, symetric=True)
 shoulder_servo = Servo(2230, 650, invert_or=True)
 elbow_servo = Servo(2330, 670)
 wrist_servo = Servo(1900, 120, True)
@@ -146,16 +165,32 @@ def main(uci, move_type, progress_callback):
             arm_angles = ikine(move_points)
             move_motors([*arm_angles[0], g_angle], 1)
         else:
+            sq1 = uci[0:2]
+            sq2 = uci[2:4]
             match move_type:
                 case "move":
-                    move_points = Move.standard_move(uci)
+                    move_points = Move.standard_move(sq1,sq2)
                 case "capture":
-                    move_points = Move.capture(uci)
+                    move_points = Move.capture(sq1,sq2)
+                case "castling_queenside":
+                    move_points = Move.castle_qs
+                case "castling_kingside":
+                    move_points = Move.castle_ks
+                case "en_passant":
+                    move_points = Move.en_passant(sq1,sq2)
+                case "test":
+                    move_points = Move.test(uci)
 
-
+            pivot_dists = np.linalg.norm(move_points[:,0:2], axis=1) #euclidian dist from pivot
+            print("pivot distances", pivot_dists)
+            tune_values = CubicSpline(DYN_TUNE_X, DYN_TUNE_Y)(pivot_dists)
+            #print(tune_values)
 
             # angles to send to ssc board
             arm_angles = ikine(move_points)
+            # print(arm_angles)
+            arm_angles[:,2] += tune_values
+            # print(arm_angles)
             last_pos = HOME
 
             progress_callback.emit("arm moving...")
@@ -180,4 +215,5 @@ def main(uci, move_type, progress_callback):
 
 #runs only if module run directly (for debugging)
 if __name__ == "__main__":
-    print(main("h7h5","move", None))
+
+    print(main("a8d8","move", None))
