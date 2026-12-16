@@ -24,3 +24,9 @@ reportlab
 
 # Additional Utilities
 tqdm
+
+scipy
+spatialmath-python
+pyserial
+pyqt6
+roboticstoolbox-python
